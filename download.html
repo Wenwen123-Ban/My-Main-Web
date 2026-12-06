@@ -4,261 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Download page</title>
+  <link rel="stylesheet" href="design-system.css">
 </head>
-<style>
-       .dropbtn {
-  background-color: #04AA6D;
-  color: white;
-  padding: 8px 12px;
-  font-size: 13px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-/* The container <div> - needed to position the dropdown content */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* Dropdown Content (Hidden by Default) */
-.dropdown-content {
-    display: none;
-    position: absolute;
-    background-color: #f1f1f1;
-    min-width: 160px;
-    max-width: calc(100vw - 24px); /* never exceed the viewport width */
-    right: 0; /* align the dropdown's right edge with the button's right edge */
-    left: auto;
-    max-height: 180px; /* show up to five items, then scroll */
-    overflow-y: auto;
-    box-shadow: 0px 6px 12px 0px rgba(0,0,0,0.15);
-    z-index: 1;
-    border-radius: 4px;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-    color: black;
-    padding: 8px 12px;
-    text-decoration: none;
-    display: block;
-    font-size: 13px;
-    height: 36px; /* fixed item height to ensure exactly five visible */
-    box-sizing: border-box;
-    line-height: 20px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Change color of dropdown links on hover */
-.dropdown-content a:hover {background-color: #ddd;}
-
-/* Small custom scrollbar for dropdown */
-.dropdown-content::-webkit-scrollbar { width: 8px; }
-.dropdown-content::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.15); border-radius: 4px; }
-
-/* Show the dropdown menu when active */
-.dropdown-content.active {display: block;}
-
-/* Change the background color of the dropdown button when active */
-.dropbtn.active {background-color: #3e8e41;}
-
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #333;
-    padding: 6px 12px;
-}
-
-header {
-    max-width: 980px;
-    margin: 0 auto 18px; /* push nav below header */
-    padding: 10px 12px;
-    box-sizing: border-box;
-    position: relative;
-}
-
-#semester {
-    margin-top: 6px;
-    color: #333;
-    font-weight: 600;
-    text-align: center;
-}
-
-.page-semester{max-width:980px;margin:8px auto 18px;text-align:center;color:#333;font-weight:600}
-
-/* Style the list to look like a horizontal menu */
-nav ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    gap: 20px;
-}
-
-nav ul li a {
-    color: white;
-    text-decoration: none;
-    font-size: 13px;
-    padding: 6px 10px;
-    border-radius: 3px;
-    transition: background-color 0.2s ease;
-}
-
-nav ul li a:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-/* Today's subjects styles */
-.today-container {
-    max-width: 800px;
-    margin: 12px auto;
-    padding: 0 16px;
-    font-family: Arial, sans-serif;
-}
-.subject-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid #eee;
-    flex-wrap: wrap;
-}
-.subject-row .time {
-    width: 140px;
-    color: #555;
-    font-size: 0.95rem;
-    min-width: 120px;
-}
-.subject-row .code {
-    width: 80px;
-    font-weight: 700;
-    color: #2a7a2a;
-    min-width: 60px;
-}
-.subject-row .desc {
-    flex: 1;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-.page-content {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 18px 16px 32px;
-    font-family: Arial, sans-serif;
-}
-
-.page-content h1 {
-    font-size: 1.8rem;
-    margin-bottom: 10px;
-}
-
-.page-content section {
-    margin-bottom: 22px;
-    background: #fff;
-    border: 1px solid #e4e7ec;
-    border-radius: 12px;
-    box-shadow: 0 10px 24px rgba(15,23,42,0.06);
-    padding: 18px;
-}
-
-.page-content section h2 {
-    margin-top: 0;
-    font-size: 1.15rem;
-}
-
-.page-content ul {
-    padding-left: 18px;
-}
-
-.page-content a {
-    color: #0f4c81;
-}
-
-@media (max-width: 720px) {
-    nav {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-    nav ul {
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-    .dropdown {
-        align-self: flex-end;
-    }
-    .today-container {
-        padding: 0 12px;
-    }
-    .subject-row {
-        gap: 8px;
-    }
-    .subject-row .time,
-    .subject-row .code {
-        width: auto;
-        min-width: 0;
-    }
-}
-
-@media (max-width: 520px) {
-    body {
-        margin: 0;
-    }
-    header {
-        padding: 12px 10px;
-    }
-    .dropbtn {
-        width: 100%;
-        text-align: center;
-    }
-    .dropdown-content {
-        min-width: 100%;
-        right: auto;
-        left: 0;
-    }
-    .today-container {
-        padding: 0 10px;
-    }
-    .subject-row {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 10px 0;
-    }
-    .subject-row .time,
-    .subject-row .code,
-    .subject-row .desc {
-        width: 100%;
-    }
-    .subject-row .time {
-        font-size: 0.95rem;
-    }
-    nav ul li a {
-        padding: 8px 10px;
-        font-size: 12px;
-    }
-}
-
-
-.dropdown-action{display:block;width:100%;border:0;text-align:left;color:#0f766e;background:#ccfbf1;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;height:36px;box-sizing:border-box;cursor:pointer}.dropdown-action:hover,.dropdown-action[aria-pressed="true"]{background:#99f6e4;color:#115e59}.mobile-view{background:linear-gradient(180deg,#f8fbff,#eef4ff);color:#14213d}.mobile-view nav{position:sticky;top:8px;margin:10px;border-radius:22px;background:rgba(15,23,42,.92);box-shadow:0 18px 38px rgba(15,23,42,.18);z-index:20}.mobile-view nav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.mobile-view nav ul li a{display:flex;justify-content:center;align-items:center;background:rgba(255,255,255,.10);border-radius:14px;padding:11px 8px}.mobile-view .dropbtn{width:100%;border-radius:14px;background:#2563eb;padding:11px}.mobile-view .dropdown{width:100%}.mobile-view .dropdown-content{left:0;right:0;min-width:100%;border-radius:18px;background:#fff}.mobile-view .page-content{max-width:520px;padding:12px 12px 32px}.mobile-view header,.mobile-view .page-content section{border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 16px 34px rgba(15,23,42,.10)}.mobile-view .page-content h1:before{content:"📂 ";}.mobile-view #download-list li{list-style:none;margin:10px 0;padding:12px;border:1px solid #dbe7f3;border-radius:16px;background:#f8fafc}.mobile-view #download-list li:before{content:"⬇️ ";}
-
-</style>
 <body>
-    <nav>
+
+
+    <main class="container">
+      <section class="hero">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">Personal work</p>
+            <h1>Projects</h1>
+            <p class="lead">A collection of web and software projects I have built, researched, or am still developing.</p>
+          </div>
+          <div class="quick-actions">
+            <a class="button secondary" href="index.html">← Home</a>
+            <a class="button" href="#download-list">Explore projects</a>
+          </div>
+        </div>
+      </section>
+<nav class="nav-panel" aria-label="Primary navigation">
       <ul>
          <li><a href="index.html">Home</a></li>
-         <li><a href="#intro">Introducing</a></li>
-         <li><a href="download.html">Projects</a></li>
+         <li><a href="download.html" aria-current="page">Projects</a></li>
+         <li><a href="subj.html">Subjects</a></li>
          <li><a href="Subj_manage.html">Semestral List</a></li>
-         <li><a href="#">About</a></li>
+         <li><a href="calcugrade.html">Grades</a></li>
+         <li><a href="calendar.html">Monthly Check-ins</a></li>
       </ul>
        <div class="dropdown">
          <button class="dropbtn" type="button">Menu ▾</button>
@@ -266,31 +38,26 @@ html {
             <!-- <button data-mobile-view-toggle class="dropdown-action" type="button" aria-pressed="false">📱 Switch to mobile view</button> -->
              <a href="Subj_manage.html">Semestral Subject List</a>
              <a href="subj.html">Subjects List</a>
-             <a href="calcugrade.html">CalcuGrade</a>
-             <a href="subjects.json">Open Subject JSON</a>
+              <a href="calcugrade.html">CalcuGrade</a>
+              <a href="calendar.html">Monthly Check-ins</a>
+              <a href="subjects.json">Open Subject JSON</a>
          </div>
        </div>
     </nav>
 
-    <main class="page-content">
-      <header>
-        <h1>Download / Projects</h1>
-        <p>This page is separate from the navigation. Anything you add here will not become part of the menu.</p>
-      </header>
-
-      <section id="intro">
-        <h2>About this page</h2>
-        <p>Use the section below to add downlonavigation bar above remains fixed and separate from the page content.</p>
+      <section id="intro" class="panel content-section">
+        <h2>Explore my work</h2>
+        <p class="note">Open a live project or visit its repository to learn more about how it was made.</p>
       </section>
 
-      <section id="download-list">
-        <h2>Available Downloads from Github </h2>
+      <section id="download-list" class="panel content-section">
+        <div class="section-heading"><div><h2>Project links</h2><p class="note">Live demos and source repositories.</p></div><span class="badge">5 projects</span></div>
         <ul>
-          <li><a href="https://wenwen123-ban.github.io/NEXUS-WEB/">Nexus</a> - My first python based project</li>
-           <li><a href="https://github.com/Wenwen123-Ban/Open-World-Game.git">Open World Game</a> - A project that still on progress!</li>
-            <li><a href="https://github.com/Wenwen123-Ban/Tripple-LArge-Project.git">Library Borrowing system with Email NOtification.</a> - The longest Project that I ever made!</li>
-             <li><a href="https://github.com/Wenwen123-Ban/Research-cool-project.git">LBAS</a> - My first project but for reaserch.</li>
-             <li><a href="https://github.com/Wenwen123-Ban/My-Main-Web.git"> Get a copy of our Main Web</a> - Project that is ongoing progress.</li>
+          <li><a href="https://wenwen123-ban.github.io/NEXUS-WEB/" target="_blank" rel="noopener noreferrer">Nexus <span aria-hidden="true">↗</span></a><span>My first Python based project.</span></li>
+          <li><a href="https://github.com/Wenwen123-Ban/Open-World-Game" target="_blank" rel="noopener noreferrer">Open World Game <span aria-hidden="true">↗</span></a><span>A game project that is still in progress.</span></li>
+          <li><a href="https://github.com/Wenwen123-Ban/Tripple-LArge-Project" target="_blank" rel="noopener noreferrer">Library Borrowing System <span aria-hidden="true">↗</span></a><span>A library system with email notifications and my longest project so far.</span></li>
+          <li><a href="https://github.com/Wenwen123-Ban/Research-cool-project" target="_blank" rel="noopener noreferrer">LBAS <span aria-hidden="true">↗</span></a><span>My first project built for research.</span></li>
+          <li><a href="https://github.com/Wenwen123-Ban/My-Main-Web" target="_blank" rel="noopener noreferrer">Main Web repository <span aria-hidden="true">↗</span></a><span>The source code for this personal web project.</span></li>
         </ul>
       </section>
     </main>
