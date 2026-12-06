@@ -19,7 +19,7 @@
                     "time_end": "12:00",
                     "time_end_is_am": false,
                     "room": "ITLAB5",
-                    "instructor": "MR. RICHIE MERCADEROS",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -32,7 +32,7 @@
                     "time_end": "10:00",
                     "time_end_is_am": true,
                     "room": "LECTURE ROOM4",
-                    "instructor": "MR. RICHIE MERCADEROS",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -45,7 +45,7 @@
                     "time_end": "07:00",
                     "time_end_is_am": false,
                     "room": "ITLAB4",
-                    "instructor": "Kristian Tare",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -58,7 +58,7 @@
                     "time_end": "05:00",
                     "time_end_is_am": false,
                     "room": "LECTURE ROOM3",
-                    "instructor": "Kristian Tare",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -71,7 +71,7 @@
                     "time_end": "05:00",
                     "time_end_is_am": false,
                     "room": "LECTURE ROOM4",
-                    "instructor": "RYAN MAG-USARA",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                  {
@@ -84,7 +84,7 @@
                     "time_end": "12:00",
                     "time_end_is_am": false,
                     "room": "ITLAB5",
-                    "instructor": "RYAN MAG-USARA",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -97,7 +97,7 @@
                     "time_end": "09:00",
                     "time_end_is_am": true,
                     "room": "ITLAB5",
-                    "instructor": "RYAN MAG-USARA",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -110,7 +110,7 @@
                     "time_end": "02:00",
                     "time_end_is_am": false,
                     "room": "LHS 5",
-                    "instructor": "DANNY JAMES LEPAOPAO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -123,7 +123,7 @@
                     "time_end": "02:00",
                     "time_end_is_am": false,
                     "room": "LHS 5",
-                    "instructor": "DANNY JAMES LEPAOPAO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -136,7 +136,7 @@
                     "time_end": "02:00",
                     "time_end_is_am": false,
                     "room": "LHS 5",
-                    "instructor": "DANNY JAMES LEPAOPAO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -149,7 +149,7 @@
                     "time_end": "3:00",
                     "time_end_is_am": false,
                     "room": "CAHSS108",
-                    "instructor": "ANGEL JANUARY ROSALIM",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -162,7 +162,7 @@
                     "time_end": "3:00",
                     "time_end_is_am": false,
                     "room": "CAHSS108",
-                    "instructor": "ANGEL JANUARY ROSALIM",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -175,7 +175,7 @@
                     "time_end": "3:00",
                     "time_end_is_am": false,
                     "room": "CAHSS108",
-                    "instructor": "ANGEL JANUARY ROSALIM",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -188,7 +188,7 @@
                     "time_end": "5:30",
                     "time_end_is_am": false,
                     "room": "JEEP LAB1",
-                    "instructor": "MR. ALDWIN ALO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -201,7 +201,7 @@
                     "time_end": "5:30",
                     "time_end_is_am": false,
                     "room": "JEEP LAB1",
-                    "instructor": "MR. ALDWIN ALO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -214,7 +214,7 @@
                     "time_end": "8:00",
                     "time_end_is_am": true,
                     "room": "PE ACAD",
-                    "instructor": "RICARDO JR. C. RIVERA",
+                    "instructor": "Name unavailable",
                     "units": 2
                 },
                 {
@@ -227,7 +227,7 @@
                     "time_end": "11:00",
                     "time_end_is_am": true,
                     "room": "PE ACAD",
-                    "instructor": "RICARDO JR. C. RIVERA",
+                    "instructor": "Name unavailable",
                     "units": 2
                 },
                 {
@@ -240,7 +240,7 @@
                     "time_end": "4:00",
                     "time_end_is_am": false,
                     "room": "ITLAB2",
-                    "instructor": "FEBB KIMBERLY JOY B. EDAñO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -253,7 +253,7 @@
                     "time_end": "12:00",
                     "time_end_is_am": false,
                     "room": "LECTURE ROOM2",
-                    "instructor": "FEBB KIMBERLY JOY B. EDAñO",
+                    "instructor": "Name unavailable",
                     "units": 3
                 }
             ]
@@ -275,7 +275,7 @@
                     "time_end": "10:30",
                     "time_end_is_am": true,
                     "room": "Room 203",
-                    "instructor": "Prof. Cruz",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -288,7 +288,7 @@
                     "time_end": "12:00",
                     "time_end_is_am": false,
                     "room": "Room 204",
-                    "instructor": "Prof. Ramos",
+                    "instructor": "Name unavailable",
                     "units": 3
                 }
             ]
@@ -310,7 +310,7 @@
                     "time_end": "10:30",
                     "time_end_is_am": true,
                     "room": "Room 203",
-                    "instructor": "Prof. Cruz",
+                    "instructor": "Name unavailable",
                     "units": 3
                 },
                 {
@@ -323,7 +323,7 @@
                     "time_end": "12:00",
                     "time_end_is_am": false,
                     "room": "Room 204",
-                    "instructor": "Prof. Ramos",
+                    "instructor": "Name unavailable",
                     "units": 3
                 }
             ]
