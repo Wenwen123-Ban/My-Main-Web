@@ -1,0 +1,75 @@
+/* Editorial CV layout layered over the shared portfolio design system. */
+.portfolio-cv-section { margin: 42px 0 22px; scroll-margin-top: 24px; }
+.portfolio-cv-heading { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin: 0 0 18px; }
+.portfolio-cv-heading .eyebrow { margin: 0 0 7px; color: #0f8278; }
+.portfolio-cv-heading h2 { margin: 0; color: #1d2d46; font-size: clamp(1.55rem, 3.2vw, 2.25rem); letter-spacing: -.04em; }
+.portfolio-cv-heading > div > p:last-child { margin: 7px 0 0; color: #61718b; }
+.portfolio-cv-github { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border: 1px solid #dce5f1; border-radius: 16px; color: #244fba; background: rgba(255,255,255,.82); text-decoration: none; box-shadow: 0 9px 24px rgba(34,57,96,.06); }
+.portfolio-cv-github:hover { border-color: #b9cdf5; background: #fff; }
+.portfolio-cv-github-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #fff; background: #243653; font-size: .7rem; font-weight: 950; letter-spacing: -.06em; }
+.portfolio-cv-github small, .portfolio-cv-github strong { display: block; }
+.portfolio-cv-github small { color: #718099; font-size: .68rem; font-weight: 750; }
+.portfolio-cv-github strong { color: #243653; font-size: .84rem; }
+.portfolio-cv-github > span:last-child { font-weight: 900; }
+.portfolio-cv-layout { display: grid; grid-template-columns: minmax(230px, .72fr) minmax(0, 1.55fr); gap: 16px; align-items: stretch; }
+.portfolio-cv-profile { position: relative; display: flex; min-height: 100%; flex-direction: column; align-items: flex-start; overflow: hidden; padding: clamp(22px, 3vw, 32px); border: 1px solid #20354e; border-radius: 24px; color: #edf8ff; background: linear-gradient(155deg, #1d3850, #172941 66%, #153b46); box-shadow: 0 20px 45px rgba(24,48,75,.15); isolation: isolate; }
+.portfolio-cv-profile::before, .portfolio-cv-profile::after { position: absolute; z-index: -1; border: 1px solid rgba(127,230,210,.18); border-radius: 50%; content: ""; }
+.portfolio-cv-profile::before { top: 28px; right: -95px; width: 240px; height: 240px; }
+.portfolio-cv-profile::after { top: 53px; right: -68px; width: 186px; height: 186px; }
+.portfolio-cv-index { color: #168d83; font-size: .67rem; font-weight: 950; letter-spacing: .12em; }
+.portfolio-cv-profile .portfolio-cv-index { color: #8de0d0; }
+.portfolio-cv-monogram { display: grid; width: 72px; height: 72px; margin: 38px 0 25px; place-items: center; border: 1px solid rgba(141,224,208,.44); border-radius: 22px; color: #b7f1e6; background: rgba(255,255,255,.08); font-size: 1.45rem; font-weight: 950; letter-spacing: -.04em; transform: rotate(-5deg); }
+.portfolio-cv-kicker { margin: 0 0 6px; color: #a7bacd; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.portfolio-cv-profile h3 { margin: 0; color: #fff; font-size: clamp(1.8rem, 3vw, 2.45rem); line-height: 1.08; letter-spacing: -.045em; }
+.portfolio-cv-profile > p:not(.portfolio-cv-kicker) { margin: 15px 0 22px; color: #c5d5e4; font-size: .91rem; line-height: 1.72; }
+.portfolio-cv-focus { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 14px; color: #b9ede2; font-size: .78rem; font-weight: 800; }
+.portfolio-cv-focus > span { width: 8px; height: 8px; border-radius: 50%; background: #7ce0c8; box-shadow: 0 0 0 5px rgba(124,224,200,.12); }
+.portfolio-cv-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.portfolio-cv-block { min-width: 0; padding: 19px; border: 1px solid var(--ui-line); border-radius: 20px; background: rgba(255,255,255,.82); box-shadow: 0 10px 25px rgba(34,57,96,.045); }
+.portfolio-cv-block-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.portfolio-cv-block-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; color: #0f8278; background: #e4f7f2; font-size: .9rem; font-weight: 900; }
+.portfolio-cv-block h3 { margin: 12px 0 7px; color: #20344f; font-size: 1.03rem; letter-spacing: -.02em; }
+.portfolio-cv-education { grid-column: 1 / -1; background: linear-gradient(135deg, #fff 40%, #f1fbf8); }
+.portfolio-cv-education .portfolio-cv-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+.portfolio-cv-education .portfolio-cv-timeline article:not(:last-child) .portfolio-cv-timeline-dot::after { display: none; }
+.portfolio-cv-skill-count { color: #73819a; font-size: .7rem; font-weight: 800; }
+.portfolio-cv-skill-list { display: grid; gap: 0; margin: 9px 0 0; padding: 0; list-style: none; }
+.portfolio-cv-skill-list li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #edf1f6; color: #435570; font-size: .81rem; font-weight: 750; }
+.portfolio-cv-skill-list li span { color: #0f9487; font-size: .65rem; font-weight: 950; }
+.portfolio-cv-experience { grid-column: 1 / -1; }
+.portfolio-cv-timeline { display: grid; gap: 12px; margin-top: 13px; }
+.portfolio-cv-timeline article { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 11px; }
+.portfolio-cv-timeline-dot { position: relative; width: 9px; height: 9px; margin-top: 5px; border: 2px solid #0f9b8e; border-radius: 50%; background: #fff; }
+.portfolio-cv-timeline article:not(:last-child) .portfolio-cv-timeline-dot::after { position: absolute; top: 8px; left: 2px; width: 1px; height: 41px; background: #cde7e1; content: ""; }
+.portfolio-cv-timeline h4 { margin: 0; color: #283c58; font-size: .83rem; }
+.portfolio-cv-timeline p { margin: 3px 0 0; color: #66758c; font-size: .77rem; line-height: 1.55; }
+.portfolio-cv-personal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 9px 0 0; }
+.portfolio-cv-personal-list div { padding-top: 6px; border-top: 1px solid #edf1f6; }
+.portfolio-cv-personal-list dt { color: #75839a; font-size: .65rem; font-weight: 750; }
+.portfolio-cv-personal-list dd { margin: 1px 0 0; color: #3f526d; font-size: .76rem; font-weight: 800; }
+.portfolio-cv-contact { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 17px; color: #e8f7f5; background: linear-gradient(100deg, #0c766f, #155b73); }
+.portfolio-cv-contact .portfolio-cv-index, .portfolio-cv-address { display: block; margin-bottom: 4px; color: #a6eadb; }
+.portfolio-cv-contact strong { display: block; font-size: .88rem; }
+.portfolio-cv-address { margin: 5px 0 0; font-size: .75rem; }
+.portfolio-cv-contact-links { display: grid; justify-items: end; gap: 6px; }
+.portfolio-cv-contact-links a { color: #fff; font-size: .78rem; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; }
+.portfolio-art-rps { background: radial-gradient(circle at 50% 48%, #fff1d4 0, #f7e5bc 33%, #e9f4ef 100%); }
+.portfolio-rps-art { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 24px); min-height: 100px; }
+.portfolio-rps-art span, .portfolio-rps-art b { display: grid; width: clamp(58px, 8vw, 86px); aspect-ratio: 1; place-items: center; border: 1px solid rgba(255,255,255,.8); border-radius: 24px; color: #244258; background: rgba(255,255,255,.66); box-shadow: 0 14px 28px rgba(33,57,71,.09); font-size: clamp(1.8rem, 4vw, 3.2rem); font-style: normal; }
+.portfolio-rps-art i { color: #0b8279; font-size: .8rem; font-style: normal; font-weight: 950; letter-spacing: .15em; }
+.portfolio-cv-section, .portfolio-cv-block, .portfolio-cv-profile { scroll-margin-top: 22px; }
+@media (max-width: 800px) {
+  .portfolio-cv-heading { align-items: flex-start; flex-direction: column; }
+  .portfolio-cv-layout { grid-template-columns: 1fr; }
+  .portfolio-cv-profile { min-height: 0; }
+  .portfolio-cv-monogram { margin: 22px 0 16px; }
+}
+@media (max-width: 620px) { .portfolio-cv-education .portfolio-cv-timeline { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .portfolio-cv-details { grid-template-columns: 1fr; }
+  .portfolio-cv-education, .portfolio-cv-experience, .portfolio-cv-contact { grid-column: auto; }
+  .portfolio-cv-contact { align-items: flex-start; flex-direction: column; }
+  .portfolio-cv-contact-links { justify-items: start; }
+  .portfolio-cv-github { width: 100%; }
+  .portfolio-cv-personal-list { grid-template-columns: 1fr 1fr; }
+}

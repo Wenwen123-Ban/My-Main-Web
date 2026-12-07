@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a27">
+  <meta name="description" content="A standalone Rock, Paper, Scissors game with score tracking and keyboard controls.">
+  <title>Rock, Paper, Scissors — Arcade Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="arcade-shell">
+    <a class="back-link" href="../portfolio.html#projects"><span aria-hidden="true">←</span> Back to the portfolio</a>
+    <header class="game-header">
+      <p class="game-kicker"><span class="status-dot"></span> ARCADE LAB <span class="kicker-divider">/</span> QUICK MATCH</p>
+      <h1>Make your move<span>.</span></h1>
+      <p>Rock breaks scissors. Scissors cut paper. Paper covers rock. Pick a hand and see what the computer throws.</p>
+    </header>
+    <section class="scoreboard" aria-label="Match score">
+      <div class="score-player"><span class="score-label">PLAYER</span><strong id="player-score">0</strong></div>
+      <div class="score-center"><span>ROUND</span><strong id="round-number">01</strong></div>
+      <div class="score-player score-computer"><span class="score-label">CPU</span><strong id="computer-score">0</strong></div>
+    </section>
+    <section class="game-arena" aria-label="Last round">
+      <div class="duel-side">
+        <span class="duel-label">YOUR PICK</span>
+        <span class="duel-hand" id="player-hand" aria-hidden="true">?</span>
+        <span class="duel-name" id="player-choice">Waiting</span>
+      </div>
+      <div class="arena-divider" aria-hidden="true"><span>VS</span></div>
+      <div class="duel-side duel-side-cpu">
+        <span class="duel-label">COMPUTER</span>
+        <span class="duel-hand" id="computer-hand" aria-hidden="true">?</span>
+        <span class="duel-name" id="computer-choice">Waiting</span>
+      </div>
+      <p class="round-result" id="round-result" data-result="neutral" aria-live="polite" aria-atomic="true">Choose a move to start the match.</p>
+    </section>
+    <section class="move-picker" aria-labelledby="move-heading">
+      <div class="move-heading">
+        <div><p class="game-kicker">YOUR TURN</p><h2 id="move-heading">Choose a move</h2></div>
+        <span class="keyboard-hint">Keyboard: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span>
+      </div>
+      <div class="move-buttons" role="group" aria-label="Choose rock, paper, or scissors">
+        <button class="move-button" type="button" data-choice="rock" aria-label="Choose rock, keyboard shortcut 1"><span class="move-icon" aria-hidden="true">✊</span><strong>Rock</strong><kbd>1</kbd></button>
+        <button class="move-button" type="button" data-choice="paper" aria-label="Choose paper, keyboard shortcut 2"><span class="move-icon" aria-hidden="true">✋</span><strong>Paper</strong><kbd>2</kbd></button>
+        <button class="move-button" type="button" data-choice="scissors" aria-label="Choose scissors, keyboard shortcut 3"><span class="move-icon" aria-hidden="true">✌️</span><strong>Scissors</strong><kbd>3</kbd></button>
+      </div>
+      <div class="game-footer">
+        <p>Play as many rounds as you like; the higher score is ahead.</p>
+        <button id="reset-game" class="reset-button" type="button"><span aria-hidden="true">↻</span> Reset score</button>
+      </div>
+    </section>
+    <footer class="site-footer"><span>Built as a standalone web project.</span><a href="../portfolio.html#cv">About the developer <span aria-hidden="true">↗</span></a></footer>
+  </main>
+</body>
+</html>
