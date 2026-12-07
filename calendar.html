@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monthly Check-ins</title>
+  <title>Monthly Calendar</title>
   <link rel="stylesheet" href="design-system.css">
   <style>
     .calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.calendar-nav{display:flex;gap:8px}.calendar-nav button{width:42px;height:42px;border:1px solid var(--ui-line);border-radius:12px;background:#fff;color:#29415f;font-weight:900;cursor:pointer}.calendar-nav button:hover{background:#eaf0ff;color:#2149c8}.calendar-nav .today-button{width:auto;padding:0 14px}.calendar-month{margin:0;font-size:1.28rem;letter-spacing:-.03em;color:#1d2d46}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;border:1px solid var(--ui-line);border-radius:18px;background:#eef3f9}.weekday{padding:10px 6px;text-align:center;border-right:1px solid var(--ui-line);background:#f7f9fd;color:#64748b;font-size:.76rem;font-weight:900;text-transform:uppercase}.weekday:nth-child(7){border-right:0}.calendar-day{min-height:112px;padding:8px;border:0;border-right:1px solid var(--ui-line);border-bottom:1px solid var(--ui-line);background:#fff;color:var(--ui-ink);font:inherit;text-align:left}.calendar-day:nth-child(7n){border-right:0}.calendar-day.outside{background:#f8fafc;color:#98a5b8}.calendar-day.today .day-number{background:#315fe8;color:#fff}.day-number{display:grid;width:30px;height:30px;place-items:center;border-radius:50%;font-size:.84rem;font-weight:900}
@@ -15,9 +15,9 @@
     <section class="hero">
       <div class="topbar">
         <div>
-          <p class="eyebrow">📅 Schedule dashboard</p>
-          <h1>Monthly Check-ins</h1>
-          <p class="lead">View your recurring class schedule by month and select a date to see the sessions for that day.</p>
+          <p class="eyebrow">📅 Calendar</p>
+          <h1>Monthly Calendar</h1>
+          <p class="lead">Browse the months and keep track of dates in a simple calendar view.</p>
         </div>
         <div class="quick-actions"><a class="button secondary" href="index.html">← Home</a><a class="button" href="#calendar-panel">View calendar</a></div>
       </div>
@@ -39,18 +39,11 @@
           <a href="Subj_manage.html">Semestral Subject List</a>
           <a href="subj.html">Subjects List</a>
           <a href="calcugrade.html">CalcuGrade</a>
-          <a href="calendar.html" aria-current="page">Monthly Check-ins</a>
+          <a href="calendar.html" aria-current="page">Calendar</a>
           <a href="subjects.json">Open Subject JSON</a>
         </div>
       </div>
     </nav>
-
-    <section class="stats" aria-label="Calendar summary">
-      <div class="stat"><span>Active semester</span><strong id="semesterCount">—</strong></div>
-      <div class="stat"><span>Weekly meetings</span><strong id="meetingCount">0</strong></div>
-      <div class="stat"><span>Subject codes</span><strong id="courseCount">0</strong></div>
-      <div class="stat"><span>Selected date</span><strong id="selectedCount">0</strong></div>
-    </section>
 
     <section id="calendar-panel" class="panel">
       <div class="calendar-toolbar">
@@ -60,56 +53,31 @@
       <div class="calendar-layout">
         <div>
           <div id="calendarGrid" class="calendar-grid" aria-label="Monthly calendar"></div>
-          <div class="calendar-legend" style="margin-top:12px"><span class="badge">Recurring subject sessions</span></div>
         </div>
-        <aside class="panel" aria-labelledby="agendaHeading">
-          <div class="section-heading"><div><h2 id="agendaHeading">Day agenda</h2><p id="agendaDate" class="note">Select a date</p></div><span id="agendaBadge" class="badge">0 sessions</span></div>
-          <div id="agendaList" class="agenda-list">Loading schedule…</div>
-        </aside>
       </div>
     </section>
   </main>
 
-  <script src="script.js"></script>
   <script>
-    const calendarState = { year: 0, month: 0, selected: null, subjects: [] };
-
-    function escapeHtml(value) {
-      return String(value ?? '').replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[char]);
-    }
+    const calendarState = { year: 0, month: 0 };
 
     function sameDay(a, b) {
-      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-    }
-
-    function dayCode(date) {
-      return ({ 0:'SU', 1:'M', 2:'T', 3:'W', 4:'TH', 5:'F', 6:'S' })[date.getDay()] || '';
-    }
-
-    function getSubjectsForDate(date) {
-      const code = dayCode(date);
-      return calendarState.subjects.filter(subject => subject.day === code).sort((a, b) => a.startMinutes - b.startMinutes);
-    }
-
-    function renderAgenda(date) {
-      const subjects = getSubjectsForDate(date);
-      document.getElementById('agendaDate').textContent = date.toLocaleDateString([], { weekday:'long', year:'numeric', month:'long', day:'numeric' });
-      document.getElementById('agendaBadge').textContent = `${subjects.length} ${subjects.length === 1 ? 'session' : 'sessions'}`;
-      document.getElementById('selectedCount').textContent = subjects.length;
-      document.getElementById('agendaList').innerHTML = subjects.length ? subjects.map(subject => `
-        <article class="agenda-item">
-          <div class="agenda-time">${escapeHtml(minutesToDisplay(subject.time_start, subject.time_start_is_am))}</div>
-          <div><div class="agenda-name">${escapeHtml(subject.code || 'Subject')} — ${escapeHtml(subject.description || 'Class session')}</div><div class="agenda-meta">${escapeHtml(subject.room || 'Room TBA')} • ${escapeHtml(minutesToDisplay(subject.time_start, subject.time_start_is_am))}–${escapeHtml(minutesToDisplay(subject.time_end, subject.time_end_is_am))}</div></div>
-        </article>`).join('') : '<div class="agenda-empty">No classes scheduled for this date.</div>';
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
     }
 
     function renderCalendar() {
       const grid = document.getElementById('calendarGrid');
       const monthLabel = new Date(calendarState.year, calendarState.month, 1);
-      document.getElementById('calendarMonth').textContent = monthLabel.toLocaleDateString([], { month:'long', year:'numeric' });
+      document.getElementById('calendarMonth').textContent = monthLabel.toLocaleDateString([], {
+        month: 'long',
+        year: 'numeric'
+      });
 
-      const weekdayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      let html = weekdayNames.map(name => `<div class="weekday">${name}</div>`).join('');
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let html = weekdays.map(name => `<div class="weekday">${name}</div>`).join('');
+
       const first = new Date(calendarState.year, calendarState.month, 1);
       const start = new Date(first);
       start.setDate(first.getDate() - first.getDay());
@@ -119,55 +87,61 @@
         date.setDate(start.getDate() + index);
         const outside = date.getMonth() !== calendarState.month;
         const today = sameDay(date, new Date());
-        const selected = calendarState.selected && sameDay(date, calendarState.selected);
-        const subjects = getSubjectsForDate(date);
-        const events = subjects.slice(0, 2).map(subject => `<span class="day-event">${escapeHtml(subject.code || 'Class')}</span>`).join('');
-        const more = subjects.length > 2 ? `<span class="day-event more">+${subjects.length - 2} more</span>` : '';
-        html += `<button type="button" class="calendar-day${outside ? ' outside' : ''}${today ? ' today' : ''}${selected ? ' selected' : ''}" data-date="${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}" aria-label="${escapeHtml(date.toLocaleDateString([], { month:'long', day:'numeric', year:'numeric' }))}, ${subjects.length} sessions"><span class="day-number">${date.getDate()}</span><span class="day-events">${events}${more}</span></button>`;
+        html += `<div class="calendar-day${outside ? ' outside' : ''}${today ? ' today' : ''}" aria-label="${date.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}"><span class="day-number">${date.getDate()}</span></div>`;
       }
+
       grid.innerHTML = html;
-      grid.querySelectorAll('.calendar-day').forEach(button => {
-        button.addEventListener('click', () => {
-          const [year, month, day] = button.dataset.date.split('-').map(Number);
-          calendarState.selected = new Date(year, month - 1, day);
-          renderCalendar();
-          renderAgenda(calendarState.selected);
-        });
-      });
     }
 
     function initDropdown() {
       const button = document.querySelector('.dropbtn');
       const content = document.querySelector('.dropdown-content');
       if (!button || !content) return;
-      button.addEventListener('click', event => { event.stopPropagation(); button.classList.toggle('active'); content.classList.toggle('active'); });
-      document.addEventListener('click', () => { button.classList.remove('active'); content.classList.remove('active'); });
+
+      button.addEventListener('click', event => {
+        event.stopPropagation();
+        button.classList.toggle('active');
+        content.classList.toggle('active');
+      });
+
+      document.addEventListener('click', () => {
+        button.classList.remove('active');
+        content.classList.remove('active');
+      });
     }
 
-    async function initCalendar() {
+    document.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
       calendarState.year = now.getFullYear();
       calendarState.month = now.getMonth();
-      calendarState.selected = new Date(now);
-
-      const data = await fetchSubjectsData();
-      const activeGroups = data?.semester_groups ? data.semester_groups.filter(group => group.active === true) : (data?.active ? [data] : []);
-      calendarState.subjects = activeGroups.flatMap(group => (Array.isArray(group.subjects) ? group.subjects : []).map(subject => normalizeSubject(subject, group)));
-
-      document.getElementById('semesterCount').textContent = activeGroups.length;
-      document.getElementById('meetingCount').textContent = calendarState.subjects.length;
-      document.getElementById('courseCount').textContent = new Set(calendarState.subjects.map(subject => subject.code).filter(Boolean)).size;
-
       renderCalendar();
-      renderAgenda(calendarState.selected);
-
-      document.getElementById('prevMonth').addEventListener('click', () => { calendarState.month--; if (calendarState.month < 0) { calendarState.month = 11; calendarState.year--; } renderCalendar(); });
-      document.getElementById('nextMonth').addEventListener('click', () => { calendarState.month++; if (calendarState.month > 11) { calendarState.month = 0; calendarState.year++; } renderCalendar(); });
-      document.getElementById('todayButton').addEventListener('click', () => { const today = new Date(); calendarState.year = today.getFullYear(); calendarState.month = today.getMonth(); calendarState.selected = today; renderCalendar(); renderAgenda(today); });
       initDropdown();
-    }
 
-    document.addEventListener('DOMContentLoaded', initCalendar);
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        calendarState.month--;
+        if (calendarState.month < 0) {
+          calendarState.month = 11;
+          calendarState.year--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        calendarState.month++;
+        if (calendarState.month > 11) {
+          calendarState.month = 0;
+          calendarState.year++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('todayButton').addEventListener('click', () => {
+        const today = new Date();
+        calendarState.year = today.getFullYear();
+        calendarState.month = today.getMonth();
+        renderCalendar();
+      });
+    });
   </script>
 </body>
 </html>
