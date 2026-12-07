@@ -1,0 +1,28 @@
+.score-center { gap: 2px; min-width: 112px; }
+.score-center #match-state { color: var(--mint); font-size: .55rem; }
+.score-center #match-timer { color: #fff; font-size: 1.28rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.score-center .round-meter { color: #8ea3b9; font-size: .54rem; letter-spacing: .08em; }
+.score-center .round-meter b { color: #dce7f1; font-size: .66rem; }
+.move-button:disabled { cursor: wait; opacity: .52; transform: none; }
+.round-countdown { position: absolute; z-index: 2; top: 50%; left: 50%; display: grid; width: clamp(78px, 15vw, 112px); aspect-ratio: 1; place-items: center; margin: 0; border: 1px solid rgba(255,202,114,.52); border-radius: 50%; color: #fff1d2; background: rgba(17,26,39,.9); box-shadow: 0 0 0 10px rgba(255,202,114,.07), 0 16px 40px rgba(0,0,0,.34); font-size: clamp(2.8rem, 9vw, 4.4rem); font-weight: 950; line-height: 1; transform: translate(-50%, -58%); animation: countdown-pop .3s cubic-bezier(.2,.75,.3,1) both; }
+.round-countdown[hidden] { display: none; }
+.game-arena.is-counting .duel-side { opacity: .3; }
+.round-result[data-result="win"] { color: var(--mint); }
+.round-result[data-result="loss"] { color: var(--rose); }
+.round-result[data-result="draw"] { color: var(--amber); }
+@keyframes countdown-pop { from { opacity: .4; scale: .72; } to { opacity: 1; scale: 1; } }
+@media (max-width: 520px) {
+  .score-center { min-width: 91px; }
+  .score-center #match-timer { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .round-countdown { animation: none !important; }
+}
+.match-settings { display: grid; gap: 9px; margin-top: 17px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.025); }
+.match-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.match-settings label { color: #dce7f1; font-size: .77rem; font-weight: 850; }
+.match-settings output { color: var(--amber); font-size: .76rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.match-duration-slider { width: 100%; min-height: 20px; margin: 0; accent-color: var(--mint); cursor: pointer; }
+.match-duration-slider:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.match-duration-slider:disabled { cursor: not-allowed; opacity: .5; }
+.duration-hint { margin: 0; color: #8fa2b8; font-size: .68rem; line-height: 1.5; }

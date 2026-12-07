@@ -73,3 +73,39 @@
   .portfolio-cv-github { width: 100%; }
   .portfolio-cv-personal-list { grid-template-columns: 1fr 1fr; }
 }
+.portfolio-art-qr-maze { background: radial-gradient(ellipse at 50% 58%, #f3e8d4 0, #edf3f1 46%, #dce8e9 100%); }
+.portfolio-qr-maze-art { position: relative; display: grid; width: 166px; height: 132px; place-items: center; margin: 0 auto; perspective: 420px; transform-style: preserve-3d; }
+.portfolio-maze-platform { position: absolute; width: 105px; height: 105px; border: 5px solid #415b67; border-radius: 9px; background: repeating-conic-gradient(#203744 0 25%, #e7eadb 0 50%); background-size: 18px 18px; box-shadow: 0 15px 18px rgba(38,64,75,.22); transform: rotate(45deg) rotateX(52deg); }
+.portfolio-maze-wall { position: absolute; z-index: 2; height: 8px; border-radius: 5px; background: linear-gradient(90deg, #273e4b, #45636c); box-shadow: 0 4px 6px rgba(31,57,67,.23); transform: translateZ(10px) rotate(-34deg); }
+.portfolio-maze-wall-a { top: 34px; left: 58px; width: 38px; }
+.portfolio-maze-wall-b { top: 54px; left: 76px; width: 33px; transform: translateZ(12px) rotate(48deg); }
+.portfolio-maze-wall-c { top: 76px; left: 48px; width: 42px; transform: translateZ(14px) rotate(-31deg); }
+/* Portfolio certificates and LLM learning cards. */
+.portfolio-learning-section { margin-top: 36px; scroll-margin-top: 24px; }
+.portfolio-certificate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+.portfolio-certificate-empty { background: linear-gradient(145deg, #fff 35%, #f0faf7); }
+.portfolio-certificate-empty-state { margin: 20px 0 22px; }
+.portfolio-certificate-status { display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid #ccebe3; border-radius: 999px; color: #187f76; background: #effaf7; font-size: .68rem; font-weight: 850; letter-spacing: .05em; text-transform: uppercase; }
+.portfolio-certificate-empty-state h3 { margin: 13px 0 4px; color: #20344f; font-size: 1.35rem; letter-spacing: -.03em; }
+.portfolio-certificate-empty-state p { margin: 0; color: #66758c; font-size: .9rem; }
+.portfolio-template-details { padding-top: 14px; border-top: 1px solid #e7edf2; }
+.portfolio-template-details summary { color: #0f8278; cursor: pointer; font-size: .83rem; font-weight: 850; }
+.portfolio-template-details > p { margin: 10px 0; color: #61718b; font-size: .78rem; line-height: 1.6; }
+.portfolio-template-details > p code { padding: 2px 5px; border-radius: 5px; color: #315272; background: #edf3f6; font-size: .74rem; }
+.portfolio-template-code { max-width: 100%; max-height: 330px; overflow: auto; margin: 10px 0 0; padding: 15px; border: 1px solid #263f57; border-radius: 14px; color: #d9f1ec; background: #182d43; font-size: .72rem; line-height: 1.65; tab-size: 2; }
+.portfolio-template-code code { font: inherit; white-space: pre; }
+.portfolio-certificate-item { background: linear-gradient(145deg, #fff 35%, #f2faf8); }
+.portfolio-certificate-meta { margin: 0 0 9px; color: #718099; font-size: .76rem; font-weight: 800; }
+.portfolio-certificate-item > p:not(.portfolio-certificate-meta) { color: #61718b; font-size: .83rem; line-height: 1.6; }
+.portfolio-certificate-link { display: inline-flex; margin-top: 5px; padding: 8px 11px; border: 1px solid #cde9e2; border-radius: 10px; color: #0f8278; background: #f0faf7; font-size: .76rem; font-weight: 850; text-decoration: none; }
+.portfolio-certificate-link:hover { border-color: #91d5c7; background: #e7f7f2; }
+.portfolio-llm-card { background: linear-gradient(145deg, #fff 42%, #f1f7fc); }
+.portfolio-llm-intro { margin: 0 0 15px; color: #61718b; font-size: .84rem; line-height: 1.6; }
+.portfolio-llm-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.portfolio-llm-models li { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border: 1px solid #e3eaf1; border-radius: 13px; color: #304762; background: rgba(255,255,255,.78); font-size: .8rem; font-weight: 850; }
+.portfolio-llm-models li::before { width: 7px; height: 7px; flex: 0 0 auto; margin-right: 9px; border-radius: 50%; background: #38a895; box-shadow: 0 0 0 4px #e4f6f1; content: ""; }
+.portfolio-certificate-empty, .portfolio-llm-card { scroll-margin-top: 24px; }
+@media (max-width: 560px) {
+  .portfolio-learning-section { margin-top: 28px; }
+  .portfolio-template-code { font-size: .67rem; }
+}

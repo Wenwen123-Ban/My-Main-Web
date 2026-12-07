@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf2f3">
+  <meta name="description" content="Turn a link into a 3D QR maze. Its raised walls form a scannable code from above and a labyrinth up close.">
+  <title>QR Maze Studio | Erwin A. Galagal</title>
+  <link rel="stylesheet" href="../design-system.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="qr-maze-page">
+  <main class="container qr-maze-shell">
+    <header class="qr-maze-header">
+      <a class="qr-maze-back" href="../portfolio.html#projects"><span aria-hidden="true">&#8592;</span> Back to the portfolio</a>
+      <p class="eyebrow">An interactive browser experiment</p>
+      <h1>QR <span>Maze</span></h1>
+      <p class="lead">One link. Two ways to read it. From above, the maze walls form a QR code; inside, they become a labyrinth.</p>
+    </header>
+
+    <section class="qr-maze-workbench" aria-label="QR Maze Studio workspace">
+      <form class="qr-input-panel" id="link-form" novalidate>
+        <div class="panel-heading">
+          <span class="step-number">01</span>
+          <div><p class="eyebrow">Your destination</p><h2>Choose a link</h2></div>
+        </div>
+        <label class="field-label" for="link-input">Website or page URL</label>
+        <div class="link-entry">
+          <input id="link-input" name="link" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="1800" placeholder="https://your-page.example" aria-describedby="link-help" required>
+          <button class="button qr-create-button" type="submit">Build the maze <span aria-hidden="true">&#8599;</span></button>
+        </div>
+        <p class="field-help" id="link-help">Use a public page link that a phone can open.</p>
+        <p class="qr-feedback" id="qr-feedback" role="status" aria-live="polite">The preview starts with a sample maze. Enter your link to rebuild it.</p>
+        <div class="qr-actions">
+          <button class="button secondary" id="download-qr" type="button" disabled>Download QR PNG</button>
+          <button class="text-button" id="copy-link" type="button" disabled>Copy link</button>
+        </div>
+        <div class="privacy-note"><span aria-hidden="true">&#9678;</span><p>Your link is encoded in this browser. It is not sent to a QR-generation service.</p></div>
+      </form>
+
+      <section class="qr-preview-panel" aria-labelledby="preview-title">
+        <div class="preview-heading">
+          <div class="panel-heading">
+            <span class="step-number step-number-warm">02</span>
+            <div><p class="eyebrow">The labyrinth</p><h2 id="preview-title">A code you can explore</h2></div>
+          </div>
+          <span class="live-mark"><i></i> LIVE SCENE</span>
+        </div>
+
+        <div class="scene-window" id="scene-window">
+          <canvas id="maze-canvas" role="img" aria-label="Interactive 3D maze whose raised walls form the QR pattern when viewed from above"></canvas>
+          <div class="scene-loading" id="scene-loading" hidden>
+            <strong>3D preview unavailable</strong>
+            <span>Your link can still generate and download as a QR code.</span>
+          </div>
+          <div class="scene-caption"><span class="scene-caption-dot"></span><span id="view-status" aria-live="polite">Above the maze &#183; raised walls form the QR</span></div>
+          <span class="scene-axis" aria-hidden="true">X / ROUTE</span>
+        </div>
+
+        <div class="view-controls" role="group" aria-label="Choose a maze viewpoint">
+          <span class="view-controls-label">VIEWPOINT</span>
+          <button class="view-button is-active" type="button" data-view-mode="orbit" aria-pressed="true">Orbit</button>
+          <button class="view-button" type="button" data-view-mode="top" aria-pressed="false">Above</button>
+          <button class="view-button" type="button" data-view-mode="inside" aria-pressed="false">Inside the maze</button>
+        </div>
+        <p class="scene-hint">Drag to orbit. Scroll or pinch to zoom. From above, raised walls spell the QR; from inside, they become nearby maze corridors.</p>
+      </section>
+    </section>
+
+    <footer class="qr-maze-footer">
+      <span>Built with HTML, CSS, JavaScript, and Three.js.</span>
+      <a href="../portfolio.html#projects">More projects <span aria-hidden="true">&#8599;</span></a>
+    </footer>
+  </main>
+  <div class="qr-source" id="qr-source" aria-hidden="true"></div>
+</body>
+</html>

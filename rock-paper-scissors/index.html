@@ -7,6 +7,7 @@
   <meta name="description" content="A standalone Rock, Paper, Scissors game with score tracking and keyboard controls.">
   <title>Rock, Paper, Scissors — Arcade Lab</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="timer.css">
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -19,10 +20,11 @@
     </header>
     <section class="scoreboard" aria-label="Match score">
       <div class="score-player"><span class="score-label">PLAYER</span><strong id="player-score">0</strong></div>
-      <div class="score-center"><span>ROUND</span><strong id="round-number">01</strong></div>
+      <div class="score-center"><span id="match-state">READY</span><strong id="match-timer">01:00</strong><span class="round-meter">ROUND <b id="round-number">00</b></span></div>
       <div class="score-player score-computer"><span class="score-label">CPU</span><strong id="computer-score">0</strong></div>
     </section>
     <section class="game-arena" aria-label="Last round">
+      <p class="round-countdown" id="round-countdown" aria-live="polite" aria-atomic="true" hidden></p>
       <div class="duel-side">
         <span class="duel-label">YOUR PICK</span>
         <span class="duel-hand" id="player-hand" aria-hidden="true">?</span>
@@ -34,7 +36,7 @@
         <span class="duel-hand" id="computer-hand" aria-hidden="true">?</span>
         <span class="duel-name" id="computer-choice">Waiting</span>
       </div>
-      <p class="round-result" id="round-result" data-result="neutral" aria-live="polite" aria-atomic="true">Choose a move to start the match.</p>
+      <p class="round-result" id="round-result" data-result="neutral" aria-live="polite" aria-atomic="true">Choose a move to start a one-minute match.</p>
     </section>
     <section class="move-picker" aria-labelledby="move-heading">
       <div class="move-heading">
@@ -46,9 +48,17 @@
         <button class="move-button" type="button" data-choice="paper" aria-label="Choose paper, keyboard shortcut 2"><span class="move-icon" aria-hidden="true">✋</span><strong>Paper</strong><kbd>2</kbd></button>
         <button class="move-button" type="button" data-choice="scissors" aria-label="Choose scissors, keyboard shortcut 3"><span class="move-icon" aria-hidden="true">✌️</span><strong>Scissors</strong><kbd>3</kbd></button>
       </div>
+      <div class="match-settings" role="group" aria-labelledby="match-duration-label">
+        <div class="match-settings-head">
+          <label id="match-duration-label" for="match-duration">Match duration</label>
+          <output id="match-duration-value" for="match-duration">60 seconds</output>
+        </div>
+        <input class="match-duration-slider" id="match-duration" type="range" min="5" max="60" step="1" value="60" aria-describedby="duration-hint">
+        <p class="duration-hint" id="duration-hint">Choose 5 to 60 seconds. The timer starts on your first move.</p>
+      </div>
       <div class="game-footer">
-        <p>Play as many rounds as you like; the higher score is ahead.</p>
-        <button id="reset-game" class="reset-button" type="button"><span aria-hidden="true">↻</span> Reset score</button>
+        <p>Each move reveals after the 3, 2, 1 countdown.</p>
+        <button id="reset-game" class="reset-button" type="button"><span aria-hidden="true">↻</span> New match</button>
       </div>
     </section>
     <footer class="site-footer"><span>Built as a standalone web project.</span><a href="../portfolio.html#cv">About the developer <span aria-hidden="true">↗</span></a></footer>
