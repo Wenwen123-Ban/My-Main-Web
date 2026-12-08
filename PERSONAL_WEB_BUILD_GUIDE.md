@@ -36,18 +36,43 @@ High on service quality means:
 
 ## File Structure
 
-```
-the-repo/Web/           ← A folder 
-├── index.html          ← Main page (Home + nav)
-├── subj.html           ← Subject list, add, manage
-├── subjects.json       ← All subject data (committed to repo)
-├── style.css           ← Shared styles for both pages
-├── script.js           ← Shared JS logic for both pages
-└── README.md           ← This file
+The first version of this guide described a two-page scheduler. The expanded project layout below includes the dashboard, portfolio, and standalone browser demos documented later in this guide.
+
+```text
+My-Main-Web/
+|-- index.html                  Main dashboard and current subjects
+|-- subj.html                   Subject list and subject tools
+|-- Subj_manage.html            Semester subject management
+|-- download.html               Project and download links
+|-- calcugrade.html             Grade calculator
+|-- calendar.html               Monthly check-ins
+|-- portfolio.html              CV, selected work, and progress showcase
+|-- design-system.css           Shared site UI styles
+|-- portfolio-cv.css            Portfolio and CV layout styles
+|-- script.js                   Shared site JavaScript helpers
+|-- subjects.json               Subject data; anonymize instructors before publishing
+|-- subjects.schema.json        Subject data format
+|-- schedule.json               Schedule data
+|-- calc_grade_demo.json        Grade calculator sample data
+|-- profile/                    Portfolio portrait image(s)
+|-- themes/
+|   `-- christmas.css           Optional portfolio-only Christmas theme
+|-- rock-paper-scissors/        Standalone timed game
+|   |-- index.html              Game page
+|   |-- game.js                 Game and match logic
+|   |-- timer.css               Timer UI styles
+|   `-- README.md               Project notes
+`-- qr-maze/                    Standalone 3D QR Maze demo and its assets
 ```
 
-Both pages share the same CSS and JS file.
-No page needs a separate stylesheet or script.
+### How these files fit together
+
+- The main website pages share the design language from `design-system.css`. `download.html` and `calcugrade.html` follow the dashboard UI.
+- `portfolio.html` loads `design-system.css`, then `portfolio-cv.css`, then the optional `themes/christmas.css`. Remove only the last link to turn off the seasonal design while keeping the shared portfolio layout.
+- The Rock Paper Scissors and QR Maze folders are independent browser demos. They can be published at their own static URLs, separate from the live CV URL.
+- JSON files provide site or sample data. GitHub Pages serves these files but does not write changes back to the repository.
+
+This is the expanded layout described by the project updates. If a checkout does not contain `portfolio.html`, `portfolio-cv.css`, `themes/`, `rock-paper-scissors/`, or `qr-maze/`, it is an older or partial copy; check that you are editing the intended repository before publishing.
 
 ---
 
@@ -745,3 +770,86 @@ Projects page        List NEXUS and other GitHub projects
 *Subject Scheduler v1.0*
 *Storage: localStorage + subjects.json via git commit*
 *Host: GitHub Pages — static, free, permanently yours*
+
+
+---
+
+## Project Expansion: Site, Portfolio, and Static Demos
+
+The original guide describes a small subject scheduler. The project has since grown into a multi-page student website, a CV portfolio, and separate browser-based demos. These additions keep the static-site approach: pages are made from HTML, CSS, and JavaScript and can be published as static files.
+
+### Main website and shared page experience
+
+- `index.html` is the dashboard for the current subjects and the main navigation.
+- `subj.html` and `Subj_manage.html` support subject viewing and semester management; `subjects.json` remains the data file.
+- `download.html` presents project and download links. Its UI was brought into line with the main page.
+- `calcugrade.html` provides the grade calculator and shares the site's visual language.
+- `calendar.html` contains the monthly check-ins page.
+- The current activated-subjects area uses the page's normal scrolling behavior so a user can scroll the page without getting trapped in a nested subject list.
+- **Instructor privacy rule:** publish `Name unavailable` for every `instructor` value in `subjects.json`. Verify the JSON before publishing; the copy currently in this workspace still contains instructor names.
+
+`design-system.css` supplies shared site components and responsive styles. Page-specific styles can be added where a feature needs them, while keeping navigation, cards, buttons, spacing, and typography consistent.
+
+### Portfolio and CV
+
+`portfolio.html` grew into a project showroom and a unique CV page. It includes a profile image whose path can be changed in the image `src`, education, practiced tools, project experience, personal data, contact links, certificates, LLM learning notes, selected projects, and progress notes. A certificate empty state includes a copyable HTML card template for adding certificates later. The LLM list records Qwen2.5-Coder 1.5B, Gemma 1B, Gemma 4B, Mistral 4B, and Nanbiege 3B.
+
+The hero tagline rotates among three short progress phrases with a fade transition on a four-second cadence. Project cards can be filtered by category, and page sections reveal as they enter view. The portrait has a fallback message if its image cannot load.
+
+### Standalone interactive demos
+
+- **Rock, Paper, Scissors** is a self-contained browser game under `rock-paper-scissors/`. A match timer can be selected up to 60 seconds. A 3-2-1 countdown delays the round result; score, keyboard input, and responsive controls support play. The game can be hosted at its own static project URL, separate from the live CV URL.
+- **QR Maze Studio** replaced the earlier QR Tree idea with a browser-based 3D experiment under `qr-maze/`, built with HTML, CSS, JavaScript, and Three.js. A visitor enters a link; the QR pattern becomes a 3D maze. From above, the walls form the QR code. From inside the maze, the walls read as corridors and the QR pattern is not visible. It is a distinct demo that can also be published separately as static files.
+- The portfolio's project cards connect the main website and demos with live-preview and source links. The showcase includes My-Main-Web, Nexus, the Open World Game (in progress), LBAS, the Library Borrowing System, Rock Paper Scissors, and QR Maze Studio.
+
+### Motion and seasonal effects
+
+- Scroll-reveal and tagline fades add motion to the portfolio. Motion-sensitive browser settings reduce or disable these animations.
+- The optional Christmas presentation is isolated in `themes/christmas.css` and linked only from `portfolio.html`. It adds a seasonal palette, 2D trees behind the portrait card, and blinking multicolor lights along rounded card edges.
+- The hero lighting switch changes between the Christmas daylight palette and a readable forest-evening palette. The evening palette keeps the lights bright. The selection is stored in browser local storage under `portfolio-holiday-theme`.
+- The next section, **Portfolio Christmas Theme: Changes and Reverting**, documents how to disable the seasonal stylesheet or fully remove the theme switch to return to the original portfolio UI.
+
+### Publishing model
+
+The website and demos are intended for static hosting such as GitHub Pages. The CV has its own live URL, and standalone projects can have separate live URLs. Keep links in `download.html` and the portfolio pointed at the appropriate hosted demo. Browser-only features do not write changes back to GitHub; changing the site still means updating the files, committing, and pushing them to the repository.
+
+---
+
+## Portfolio Christmas Theme: Changes and Reverting
+
+The Christmas appearance is an optional theme for `portfolio.html`. The shared portfolio styles remain in `design-system.css` and `portfolio-cv.css`; seasonal styles are kept separately in `themes/christmas.css` and loaded after those shared styles.
+
+### What changed
+
+- Added a Christmas color palette, background details, and decorative 2D trees behind the portfolio portrait.
+- Added multicolor lights around the rounded edges of the hero and selected portfolio cards. The bulbs twinkle, and reduced-motion settings keep them steady.
+- Added a hero button that switches between the regular Christmas palette and a soft forest-evening palette. Text stays light and readable while the lights remain visible.
+- The selected lighting is saved in browser `localStorage` under `portfolio-holiday-theme` (`day` or `night`).
+- The seasonal stylesheet is scoped to the portfolio page; it does not theme the other site pages.
+
+### Temporarily turn off the Christmas styling
+
+In the `<head>` of `portfolio.html`, remove this stylesheet line:
+
+```html
+<link rel="stylesheet" href="themes/christmas.css">
+```
+
+Keep the shared stylesheet links:
+
+```html
+<link rel="stylesheet" href="design-system.css">
+<link rel="stylesheet" href="portfolio-cv.css">
+```
+
+This restores the shared portfolio colors and removes the Christmas background, trees, and card lights. The theme button markup will still be present in the hero; it will no longer change the page colors without the seasonal stylesheet.
+
+### Fully restore the original portfolio UI
+
+For an exact return to the original portfolio UI, make these three edits in `portfolio.html`:
+
+1. Remove the `themes/christmas.css` stylesheet link from the `<head>`.
+2. Remove the `button` element with `data-theme-toggle` from the hero action buttons.
+3. In the page's inline script, remove the theme-switch block starting at `const themeToggle = document.querySelector("[data-theme-toggle]");` and ending after its click listener. Keep the portrait fallback, project filters, and reveal-on-scroll code around it.
+
+Do not delete `themes/christmas.css` if you may want the seasonal design again. After editing, refresh the page; use a hard refresh if the browser still shows cached styles. If you enable the theme again later, it will use the last saved lighting choice. To reset that preference before disabling the theme, click **Day lighting** while the Christmas stylesheet is still active, or remove `portfolio-holiday-theme` from this site's browser local storage.
