@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web and networking lessons</title>
+<style>
+:root{
+  --paper:#e9eef1; --panel:#fbfcfd; --ink:#16212b; --mute:#5b6b78; --line:#c9d3da;
+  --teal:#0b7a85; --amber:#d99a00; --green:#23844f; --red:#c23b36; --code:#12202b;
+  --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:3px solid #7cc7cf;outline-offset:1px}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips span{color:var(--mute);font-size:.9rem;margin-right:2px}
+.chip{padding:5px 11px;font-size:.88rem;border-radius:99px}
+
+/* stage */
+.stage{position:relative;height:118px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.wire{position:absolute;top:50%;left:12%;right:12%;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px);transform:translateY(-50%)}
+.node{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;width:120px}
+.node .dot{width:46px;height:46px;border-radius:12px;margin:0 auto 4px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:1.3rem;transition:.25s}
+.node.on .dot{border-color:var(--teal);box-shadow:0 0 0 5px rgba(11,122,133,.18)}
+.node small{display:block;font-size:.78rem;color:var(--mute);line-height:1.2}
+.node b{font-size:.9rem}
+#n-browser{left:12%}#n-server{left:50%}#n-db{left:88%}
+#n3b{left:12%}#n3s{left:50%}#n3d{left:88%}
+.packet{position:absolute;top:16px;left:12%;transform:translateX(-50%);background:var(--amber);color:#2a1d00;font:600 .78rem var(--mono);padding:3px 9px;border-radius:99px;transition:left .9s ease-in-out,opacity .3s,background .3s;opacity:0;white-space:nowrap;z-index:2}
+.packet.show{opacity:1}
+.packet.ok{background:var(--green);color:#fff}.packet.bad{background:var(--red);color:#fff}.packet.db{background:var(--teal);color:#fff}
+
+/* narrator */
+.narr{background:var(--ink);color:#eef3f6;border-radius:12px;padding:14px 18px;margin-bottom:14px;min-height:96px}
+.narr .t{font-weight:700;margin-bottom:2px}
+.narr .c{font-size:.8rem;color:#9fb3c0;margin-bottom:6px}
+.narr p{margin:0;max-width:90ch}
+.prog{display:flex;gap:4px;margin-bottom:10px}
+.prog i{flex:1;height:5px;border-radius:3px;background:#34475a}
+.prog i.done{background:var(--teal)}.prog i.cur{background:var(--amber)}
+
+.delay{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;font-size:.9rem;font-weight:600}
+.delay input{width:74px;padding:6px 8px}
+.count{height:3px;background:#34475a;border-radius:2px;margin:-4px 0 6px;overflow:hidden}
+.count i{display:block;height:100%;width:0;background:var(--amber)}
+.cd{font-size:.8rem;color:#9fb3c0;margin-bottom:8px;min-height:1.2em}
+
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border-radius:99px;padding:8px 16px;font-weight:600}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.delay.m0{margin-left:0}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.traf{display:flex;align-items:flex-end;gap:4px;height:92px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;margin-bottom:4px}
+.traf div{flex:1;min-width:6px;background:#c3d0d8;border-radius:3px 3px 0 0;transition:background .3s}
+.traf div.past{background:var(--teal)}.traf div.now{background:var(--amber)}
+.legend{font-size:.82rem;color:var(--mute);margin:0 0 14px;display:flex;gap:14px;flex-wrap:wrap}
+.legend .u{display:inline-block;vertical-align:middle;margin-right:4px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.lanes{grid-template-columns:1fr}}
+.lane{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:hidden}
+.lane h3{font-size:1rem;margin:0 0 2px}
+.lane .d{font-size:.84rem;color:var(--mute);margin:0 0 10px}
+.flow{display:flex;gap:10px;align-items:stretch}
+.qbox{flex:1;min-height:70px;border:1px dashed var(--line);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.qbox small{color:var(--mute);font-size:.78rem}
+.u{width:9px;height:9px;border-radius:2px;background:var(--teal)}.u.bot{background:var(--amber)}
+.srv{width:104px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 4px;font-size:.78rem;transition:.25s}
+.srv.ok{border-color:var(--green)}.srv.busy{border-color:var(--amber)}.srv.over{border-color:var(--red)}
+.gl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);margin-top:8px}
+.gauge{height:8px;background:#dfe6ea;border-radius:4px;overflow:hidden;margin:3px 0 6px}
+.gauge i{display:block;height:100%;width:0;transition:width .4s,background .3s}
+.stats{font-size:.8rem;color:var(--mute)}
+.ev{font-size:.82rem;margin-top:4px;min-height:1.3em}
+.crash{position:absolute;inset:0;background:rgba(194,59,54,.93);color:#fff;display:none;place-items:center;text-align:center;font-weight:700;font-size:1.3rem;padding:16px}
+.lane.dead .crash{display:grid}
+.crash small{display:block;font-weight:400;font-size:.9rem;margin-top:4px}
+#an{margin-top:14px}
+#an h2{font-size:1.1rem;margin:0 0 8px}
+#an ul{margin:8px 0 0;padding-left:20px;max-width:90ch}
+#an li{margin:4px 0}
+#an .v{font-weight:600;margin:10px 0 0}
+#an td,#an th{white-space:nowrap}
+.scroll{overflow-x:auto}
+.delay input[type=checkbox]{width:auto;margin-right:2px}
+.cc{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:.78rem;margin:2px 4px 2px 0;background:#fff;transition:.25s}
+.cc.bad{background:#fbeceb;border-color:var(--red);color:#8a2622;font-weight:600}
+#sql3 .inj{background:#8a2622;color:#ffe3e0;border-radius:3px;padding:0 2px}
+#sql3 .par{color:#8fd3da}
+#sql3 .cm{color:#8aa0ad}
+#an3{margin-top:14px;border-left-width:6px}
+#an3.v-good{border-color:var(--green)}#an3.v-bad{border-color:var(--red)}#an3.v-warn{border-color:var(--amber)}
+#an3 h2{font-size:1.1rem;margin:0 0 6px}
+#an3 p{margin:0 0 10px;max-width:90ch}
+.sheet{margin-top:14px}
+.sheet h2{font-size:1.1rem;margin:0 0 10px}
+.sheet h3{font-size:.95rem;margin:0 0 6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.sheet ul{margin:0 0 10px;padding-left:20px}
+.sheet li{margin:4px 0;font-size:.92rem}
+tr.all td{background:#fbeceb}
+.gone td{color:#8a2622;font-weight:600;text-align:center}
+
+/* Lesson 3 layout */
+.ctrl{margin-bottom:14px;padding:12px 14px}
+.ctrl .bar{margin-bottom:10px}
+.ctrl .bar:last-child{margin-bottom:0}
+.grid3{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.7fr) minmax(320px,1.25fr);gap:16px;align-items:start}
+.grid3 .panel{padding:16px}
+.grid3 pre{font-size:.84rem}
+#code3 .ln,#schema3 .ln,#code4 .ln{white-space:pre-wrap;word-break:break-word}
+.grid3 table{font-size:.88rem}
+.grid3 td.h{word-break:break-all}
+#l3 .http{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#sql3,#res3{font-size:.86rem;min-height:150px}
+@media(max-width:1180px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.grid3 #pn3d{grid-column:1/-1}}
+@media(max-width:760px){.grid3,#l3 .http{grid-template-columns:minmax(0,1fr)}}
+/* Lessons 4 and 5 */
+#n4b{left:12%}#n4s{left:50%}#n4d{left:88%}
+.cc.ok{background:#e5f4ea;border-color:var(--green);color:#14562f;font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ldbox{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#f3f7f9}
+.ldbox p{margin:0 0 6px;font-size:.88rem;font-weight:600}
+.skel{height:10px;border-radius:5px;margin:6px 0;background:linear-gradient(90deg,#dfe6ea 25%,#f1f5f7 50%,#dfe6ea 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.skel.s{width:60%}
+@keyframes sh{to{background-position:-200% 0}}
+.hint{font-size:.8rem;color:#8a2622;margin-top:4px}
+.xf{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;margin-bottom:4px}
+.pend{color:#a56a00;font-weight:600}
+.tag{background:#fff6dc;border:1px solid var(--amber);color:#6b4a00;border-radius:99px;padding:1px 8px;font-size:.76rem;margin-left:6px}
+tr.pendrow td{background:#fff6dc;color:#6b4a00}
+.tot{margin:8px 0;font-weight:600}
+.tot.ok{color:var(--green)}.tot.bad{color:var(--red)}
+.lg{display:block;white-space:pre-wrap;word-break:break-word}
+.lg.ok{color:#9fe0b4}.lg.err{color:#ff9b95}.lg.tx{color:#ffd277}
+@media(prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+#an4{margin-top:14px;border-left-width:6px}
+#an4.v-good{border-color:var(--green)}#an4.v-bad{border-color:var(--red)}#an4.v-warn{border-color:var(--amber)}
+#an4 h2{font-size:1.1rem;margin:0 0 6px}#an4 p{margin:0 0 10px;max-width:90ch}
+/* lesson 5 */
+.mono{font-family:var(--mono)}
+.bx{display:inline-flex;flex-direction:column;align-items:center;margin:2px}
+.bx i{font-style:normal;font-size:.68rem;color:var(--mute);min-height:1em;line-height:1.1}
+.bx b{min-width:28px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px 3px;font:600 .95rem var(--mono);background:#fff;transition:.25s}
+.bx.on b{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bx.off b{opacity:.4}
+.bx.net b{background:#dcf0f2;border-color:var(--teal)}
+.bx.host b{background:#fff1cc;border-color:var(--amber)}
+.bx.hl b{box-shadow:0 0 0 3px rgba(217,154,0,.55);border-color:var(--amber)}
+.bx.pad b{background:#eee;color:#888;border-style:dashed}
+.oct{display:inline-flex;margin-right:10px}
+.brow{display:flex;align-items:center;flex-wrap:wrap;margin:6px 0}
+.brow .bx b{min-width:22px;padding:3px 2px;font-size:.85rem}
+.bl{width:130px;font-weight:600;font-size:.88rem}
+.decv{font:600 .95rem var(--mono);margin-left:6px}
+.eq{font:600 1.1rem var(--mono);margin:8px 0;word-break:break-word}
+.sec{padding:10px 12px;border-left:4px solid var(--line);margin:8px 0;background:#fff;border-radius:0 8px 8px 0;overflow-x:auto}
+.sec.cur{border-left-color:var(--amber);background:#fffdf5}
+.sec p{margin:4px 0;font-size:.9rem}
+#wk5{min-height:140px}
+.legend5{font-size:.82rem;color:var(--mute);margin:4px 0 0}
+.ans5{margin-top:12px;font-weight:700;font-size:1.05rem;border-left:6px solid var(--green);background:#eaf6ef;color:#14562f;border-radius:8px;padding:12px 14px;word-break:break-word}
+#qz5{margin-bottom:14px}
+#qz5 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#qz5 input{max-width:320px}
+.fb{margin-top:8px;font-weight:600}.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}
+.hpx{font-size:.85rem;color:var(--mute)}
+.small{font-size:.84rem}
+/* panels */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.node{width:84px}.node small{display:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;transition:.25s}
+.panel.on{border-color:var(--teal);box-shadow:0 0 0 4px rgba(11,122,133,.14)}
+.panel h2{font-size:1rem;margin:0 0 2px}
+.panel .role{font-size:.82rem;color:var(--mute);margin:0 0 10px}
+label{display:block;font-size:.88rem;font-weight:600;margin:8px 0 3px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pwrow{display:flex;gap:6px}.pwrow button{padding:6px 10px;font-size:.85rem}
+.login{margin-top:12px;width:100%}
+.page{margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:10px;min-height:64px;font-size:.92rem;color:var(--mute)}
+.page.ok{border:1px solid var(--green);background:#eaf6ef;color:#14562f}
+.page.bad{border:1px solid var(--red);background:#fbeceb;color:#8a2622}
+.page.warn{border:1px solid var(--amber);background:#fff6dc;color:#6b4a00}
+.page b{display:block;font-size:1rem}
+
+pre{margin:0;background:var(--code);color:#d7e3ea;border-radius:8px;padding:10px 0;font:.8rem/1.55 var(--mono);overflow-x:auto}
+.ln{display:block;padding:0 12px;border-left:3px solid transparent;white-space:pre}
+.ln.hit{background:rgba(217,154,0,.22);border-left-color:var(--amber);color:#fff}
+.ln.skip{opacity:.4}
+.cm{color:#7d95a5}
+
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td.h{font-family:var(--mono);font-size:.76rem;color:var(--mute)}
+tr.find td{background:#e3f3f4}tr.good td{background:#e5f4ea}tr.fail td{background:#fbeceb}
+.note{font-size:.82rem;color:var(--mute);margin:8px 0 0}
+
+.http{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.http{grid-template-columns:1fr}}
+.http h3{font-size:.92rem;margin:0 0 6px}
+.http pre{padding:10px 12px;min-height:118px;white-space:pre-wrap;word-break:break-word}
+.empty{color:#6f8696}
+@media(prefers-reduced-motion:reduce){.packet,.node .dot,.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="Lessons">
+    <button class="tab on" id="tab1">Lesson 1: How a login works</button>
+    <button class="tab" id="tab2">Lesson 2 Web: Handling many logins</button>
+    <button class="tab" id="tab3">Lesson 3 Web: Saving to SQL</button>
+    <button class="tab" id="tab4">Lesson 4 Web: Transactions and loading screens</button>
+    <button class="tab" id="tab5">Lesson 5 Networking: Number systems and IPv4</button>
+  </nav>
+<div id="l1">
+  <h1>Lesson 1: How a login works, step by step</h1>
+  <p class="sub">Type a username and password, set a delay in seconds, then press Start. The steps play automatically until the process ends, and you can pause any time. Watch the request travel from the browser (frontend) to the server (backend) to the database, and back. Everything here is simulated in your browser, so nothing is sent anywhere.</p>
+
+  <div class="bar">
+    <button class="primary" id="start">Start</button>
+    <button id="pause" disabled>Pause</button>
+    <button id="next">Next step</button>
+    <button id="reset">Reset</button>
+    <label class="delay" for="delay">Delay between steps
+      <input id="delay" type="number" min="0.5" max="60" step="0.5" value="3"> seconds</label>
+    <div class="chips"><span>Try:</span>
+      <button class="chip" data-u="erwin" data-p="pass123">Correct login</button>
+      <button class="chip" data-u="erwin" data-p="wrong999">Wrong password</button>
+      <button class="chip" data-u="ghost" data-p="abc">Unknown user</button>
+      <button class="chip" data-u="" data-p="">Empty fields</button>
+    </div>
+  </div>
+
+  <div class="stage" aria-label="Where the request is now">
+    <div class="wire"></div>
+    <div class="node on" id="n-browser"><div class="dot">🖥️</div><b>Browser</b><small>frontend</small></div>
+    <div class="node" id="n-server"><div class="dot">⚙️</div><b>Server</b><small>backend + API</small></div>
+    <div class="node" id="n-db"><div class="dot">🗄️</div><b>Database</b><small>stored users</small></div>
+    <div class="packet" id="packet"></div>
+  </div>
+
+  <div class="narr" aria-live="polite">
+    <div class="prog" id="prog"></div>
+    <div class="count"><i id="cbar"></i></div>
+    <div class="cd" id="cd">&nbsp;</div>
+    <div class="t" id="nt">Ready</div>
+    <div class="c" id="nc">Set a delay, then press Start. It runs by itself until the process ends.</div>
+    <p id="np">A login is a conversation: the browser asks a question ("are these credentials right?"), the server checks with the database, and the server answers yes or no.</p>
+  </div>
+
+  <div class="grid">
+    <section class="panel on" id="p-browser">
+      <h2>1. Frontend</h2>
+      <p class="role">What the user sees. Runs in the browser: HTML, CSS, JavaScript.</p>
+      <label for="u">Username or ID</label>
+      <input id="u" value="erwin" autocomplete="off">
+      <label for="pw">Password</label>
+      <div class="pwrow"><input id="pw" type="password" value="pass123" autocomplete="off"><button id="eye" type="button">Show</button></div>
+      <button class="login" id="loginBtn">Log in</button>
+      <div class="page" id="page">The result of your login will appear here.</div>
+    </section>
+
+    <section class="panel" id="p-server">
+      <h2>2. Backend (API)</h2>
+      <p class="role">Runs on a server. Receives requests, applies the rules, talks to the database.</p>
+<pre id="code"><span class="ln" data-l="1">app.post('/api/login', async (req, res) =&gt; {</span><span class="ln" data-l="2">  const { username, password } = req.body;</span><span class="ln" data-l="3">  const user = await db.findUser(username);</span><span class="ln" data-l="4">  if (!user) return res.status(401).json(fail);</span><span class="ln" data-l="5">  const ok = hash(password) === user.hash;</span><span class="ln" data-l="6">  if (!ok) return res.status(401).json(fail);</span><span class="ln" data-l="7">  return res.status(200).json({ token });</span><span class="ln" data-l="8">});</span></pre>
+      <p class="note" id="srvnote">Highlighted lines show which code is running right now.</p>
+    </section>
+
+    <section class="panel" id="p-db">
+      <h2>3. Database</h2>
+      <p class="role">Where data is stored permanently. Passwords are saved as hashes, never as plain text.</p>
+      <table>
+        <thead><tr><th>id</th><th>username</th><th>password hash</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note" id="dbnote">A hash is a one-way scramble. The server hashes what you typed and compares the scrambles. (This demo uses a toy hash; real systems use bcrypt or argon2.)</p>
+    </section>
+  </div>
+
+  <div class="http">
+    <div><h3>HTTP request (browser to server)</h3><pre id="req"><span class="empty">Nothing sent yet.</span></pre></div>
+    <div><h3>HTTP response (server to browser)</h3><pre id="res"><span class="empty">No response yet.</span></pre></div>
+  </div>
+</div>
+<div id="l2" hidden>
+  <h1>Lesson 2 Web: Handling many logins at once</h1>
+  <p class="sub">On enrollment day thousands of people log in at the same moment. Here the same traffic is sent to four server designs at once. Each square is one user (teal is a real user, amber is a bot). Watch the waiting lines, the memory gauge, and which design survives. One tick is one second of the rush.</p>
+
+  <div class="bar">
+    <button class="primary" id="s2">Start</button>
+    <button id="p2" disabled>Pause</button>
+    <button id="x2">Next tick</button>
+    <button id="r2">Reset</button>
+    <label class="delay" for="sc">Traffic
+      <select id="sc"><option value="rush">Enrollment rush</option><option value="normal">Normal day</option><option value="flood">Bot attack flood</option></select></label>
+    <label class="delay m0" for="d2">Delay between ticks
+      <input id="d2" type="number" min="0.5" max="60" step="0.5" value="3"> seconds</label>
+  </div>
+
+  <div class="narr" aria-live="polite">
+    <div class="count"><i id="cbar2"></i></div>
+    <div class="cd" id="cd2">&nbsp;</div>
+    <div class="t" id="n2t">Ready</div>
+    <div class="c" id="n2c">Choose the traffic, set a delay, then press Start. It runs by itself until the rush is over and the lines are empty.</div>
+    <p id="n2p">The question is simple: when far more people arrive than the server can handle at once, what does each design do?</p>
+  </div>
+
+  <div class="traf" id="traf" aria-label="Users arriving each tick"></div>
+  <div class="legend"><span><i class="u"></i>real user</span><span><i class="u bot"></i>bot</span><span>Bars: users arriving per tick (orange is the current tick)</span></div>
+
+  <div class="lanes" id="lanes"></div>
+  <div class="panel" id="an" hidden></div>
+</div>
+<div id="l3" hidden>
+  <h1>Lesson 3 Web: Saving data to SQL, the right way and the wrong way</h1>
+  <p class="sub">Same form, same database, two backends. Choose a sign up (INSERT) or a log in (SELECT), pick an improper or proper backend, then try normal and nasty input. Watch the exact SQL the database receives, what it enforces, and what breaks. The red parts of the SQL are text that came from the user.</p>
+
+  <div class="panel ctrl">
+  <div class="bar">
+    <button class="primary" id="s3">Start</button>
+    <button id="p3" disabled>Pause</button>
+    <button id="x3">Next step</button>
+    <button id="r3">Reset</button>
+    <label class="delay" for="d3">Delay between steps
+      <input id="d3" type="number" min="0.5" max="60" step="0.5" value="3"> seconds</label>
+  </div>
+  <div class="bar">
+    <label class="delay m0" for="a3">Action
+      <select id="a3"><option value="signup">Sign up (INSERT)</option><option value="login">Log in (SELECT)</option></select></label>
+    <label class="delay m0" for="m3">Backend style
+      <select id="m3"><option value="bad">Improper: text glued into SQL</option><option value="good">Proper: validated + prepared statement</option></select></label>
+    <label class="delay m0" id="bl3" hidden><input type="checkbox" id="b3"> Skip the browser check (like an attacker using a tool)</label>
+  </div>
+  <div class="bar"><div class="chips" id="ch3"><span>Try:</span></div></div>
+  </div>
+
+  <div class="narr" aria-live="polite">
+    <div class="prog" id="prog3"></div>
+    <div class="count"><i id="cbar3"></i></div>
+    <div class="cd" id="cd3">&nbsp;</div>
+    <div class="t" id="n3t">Ready</div>
+    <div class="c" id="n3c">Pick an example above, set a delay, then press Start. It runs by itself until the process ends.</div>
+    <p id="n3p">Saving data is not only about getting it into the table. It is about what happens when the input is odd, duplicated, too long, or hostile.</p>
+  </div>
+
+  <div class="stage" aria-label="Where the request is now">
+    <div class="wire"></div>
+    <div class="node on" id="n3b"><div class="dot">🖥️</div><b>Browser</b><small>frontend</small></div>
+    <div class="node" id="n3s"><div class="dot">⚙️</div><b>Server</b><small>backend + API</small></div>
+    <div class="node" id="n3d"><div class="dot">🗄️</div><b>SQL database</b><small>users table</small></div>
+    <div class="packet" id="pk3"></div>
+  </div>
+
+  <div class="grid3">
+    <section class="panel on" id="pn3b">
+      <h2>1. Frontend</h2>
+      <p class="role">The form. Values shown as plain text so you can see exactly what is sent.</p>
+      <label for="u3">Username</label><input id="u3" autocomplete="off">
+      <label for="pw3">Password</label><input id="pw3" autocomplete="off">
+      <div id="ag3"><label for="g3">Age</label><input id="g3" autocomplete="off"></div>
+      <button class="login" id="go3">Submit</button>
+      <div class="page" id="page3">The result will appear here.</div>
+    </section>
+    <section class="panel" id="pn3s">
+      <h2>2. Backend code</h2>
+      <p class="role">The highlighted lines are running right now.</p>
+      <pre id="code3"></pre>
+    </section>
+    <section class="panel" id="pn3d">
+      <h2>3. SQL database</h2>
+      <p class="role">Rules the database itself enforces. They light up red when broken.</p>
+<pre id="schema3"><span class="ln">CREATE TABLE users (</span><span class="ln">  id        INT PRIMARY KEY AUTO_INCREMENT,</span><span class="ln">  username  VARCHAR(30) NOT NULL UNIQUE,</span><span class="ln">  password  VARCHAR(64) NOT NULL,</span><span class="ln">  age       INT</span><span class="ln">);</span></pre>
+      <div style="margin:6px 0"><span class="cc" id="cc0">UNIQUE</span><span class="cc" id="cc1">VARCHAR(30)</span><span class="cc" id="cc2">INT</span><span class="cc" id="cc3">SQL syntax</span></div>
+      <table><thead><tr><th>id</th><th>username</th><th id="pwh3">password</th><th>age</th></tr></thead><tbody id="rows3"></tbody></table>
+      <p class="note">The table resets to these two users every run.</p>
+    </section>
+  </div>
+
+  <div class="http">
+    <div><h3>SQL the database receives</h3><pre id="sql3"><span class="empty">Nothing built yet.</span></pre></div>
+    <div><h3>HTTP response to the browser</h3><pre id="res3"><span class="empty">No response yet.</span></pre></div>
+  </div>
+
+  <div class="panel" id="an3" hidden></div>
+
+  <div class="panel sheet">
+    <h2>Proper SQL and proper saving: cheat sheet</h2>
+    <div class="cols">
+      <div>
+        <h3>SQL format</h3>
+<pre><span class="ln">INSERT INTO users (username, password, age)</span><span class="ln">VALUES (?, ?, ?);</span><span class="ln"> </span><span class="ln">SELECT id, username</span><span class="ln">FROM users</span><span class="ln">WHERE username = ?;</span><span class="ln"> </span><span class="ln">UPDATE users SET age = ? WHERE id = ?;</span></pre>
+        <ul>
+          <li>Keywords in capitals, one clause per line, end with a semicolon.</li>
+          <li>Always name the columns in an INSERT. Never rely on column order.</li>
+          <li>Text values use single quotes, numbers do not. Better still, use <b>?</b> placeholders and send values separately.</li>
+          <li><b>UPDATE and DELETE always need WHERE.</b> DELETE FROM users; removes every row.</li>
+          <li>Select only the columns you need instead of SELECT *.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Saving from frontend and backend</h3>
+        <ul>
+          <li>Frontend validates for speed. Backend validates again for safety, because requests can skip the browser.</li>
+          <li>Use prepared statements (parameters). Never build SQL by joining strings.</li>
+          <li>Hash passwords with bcrypt or argon2. Never store them as plain text.</li>
+          <li>Wrap the query in try/catch. Return the right status (400, 401, 409, 500) with a safe message, and keep the detailed error in server logs only.</li>
+          <li>Use a transaction (BEGIN, COMMIT, ROLLBACK) when several statements must succeed together, so you never save half the data.</li>
+          <li>Give the app a database user with only the permissions it needs. It should not be able to DROP tables.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="l4" hidden>
+  <h1>Lesson 4 Web: Transactions and loading screens</h1>
+  <p class="sub">A money transfer is three database steps: take from Ana, give to Ben, write a log. What happens if something breaks between the steps? And what does the user see while the app waits? Compare a backend with no transaction against one that uses BEGIN, COMMIT and ROLLBACK, and watch the loading screen on the frontend.</p>
+
+  <div class="panel ctrl">
+    <div class="bar">
+      <button class="primary" id="s4">Start</button>
+      <button id="p4" disabled>Pause</button>
+      <button id="x4">Next step</button>
+      <button id="r4">Reset</button>
+      <label class="delay" for="d4">Delay between steps
+        <input id="d4" type="number" min="0.5" max="60" step="0.5" value="3"> seconds</label>
+    </div>
+    <div class="bar">
+      <label class="delay m0" for="m4">Backend style
+        <select id="m4"><option value="notx">No transaction (each statement saved at once)</option><option value="tx">With transaction (BEGIN, COMMIT, ROLLBACK)</option></select></label>
+      <label class="delay m0" for="f4">What goes wrong
+        <select id="f4"><option value="none">Nothing</option><option value="fail2">Statement 2 fails (Ben's account is closed)</option><option value="fail3">Statement 3 fails (log table is full)</option><option value="crash">Server crashes after statement 1</option><option value="slow">Server is slow (user gives up)</option></select></label>
+    </div>
+    <div class="bar">
+      <label class="delay m0"><input type="checkbox" id="g4" checked> Loading guard (disable the button while waiting)</label>
+      <label class="delay m0"><input type="checkbox" id="dbl4"> User clicks Submit twice</label>
+    </div>
+    <div class="bar"><div class="chips" id="ch4"><span>Try:</span></div></div>
+  </div>
+
+  <div class="narr" aria-live="polite">
+    <div class="prog" id="prog4"></div>
+    <div class="count"><i id="cbar4"></i></div>
+    <div class="cd" id="cd4">&nbsp;</div>
+    <div class="t" id="n4t">Ready</div>
+    <div class="c" id="n4c">Pick an example above, set a delay, then press Start. It runs by itself until the process ends.</div>
+    <p id="n4p">Ana has 1000 and Ben has 500, so the bank holds 1500 in total. A correct transfer never changes that total.</p>
+  </div>
+
+  <div class="stage" aria-label="Where the request is now">
+    <div class="wire"></div>
+    <div class="node on" id="n4b"><div class="dot">🖥️</div><b>Browser</b><small>frontend</small></div>
+    <div class="node" id="n4s"><div class="dot">⚙️</div><b>Server</b><small>backend + API</small></div>
+    <div class="node" id="n4d"><div class="dot">🗄️</div><b>SQL database</b><small>accounts</small></div>
+    <div class="packet" id="pk4"></div>
+  </div>
+
+  <div class="grid3">
+    <section class="panel on" id="pn4b">
+      <h2>1. Frontend</h2>
+      <p class="role">A transfer form with a loading state.</p>
+      <div class="xf"><span>From <b>Ana</b></span><span>To <b>Ben</b></span></div>
+      <label for="a4">Amount</label><input id="a4" type="number" value="500" min="1">
+      <button class="login primary" id="btn4"><span class="spin" id="spin4" hidden></span><span id="bt4">Transfer ₱500</span></button>
+      <div class="hint" id="hint4" hidden>The button is still clickable and nothing tells the user to wait.</div>
+      <div class="ldbox" id="ld4" hidden><p id="ldm4">Processing your transfer…</p><div class="skel"></div><div class="skel s"></div></div>
+      <div class="page" id="page4">The result will appear here.</div>
+    </section>
+    <section class="panel" id="pn4s">
+      <h2>2. Backend code</h2>
+      <p class="role">The highlighted lines are running right now.</p>
+      <pre id="code4"></pre>
+    </section>
+    <section class="panel" id="pn4d">
+      <h2>3. SQL database<span class="tag" id="open4" hidden>transaction open</span></h2>
+      <p class="role">Black numbers are what everyone sees. Amber numbers are inside an open transaction and not visible to others yet.</p>
+      <table><thead><tr><th>id</th><th>name</th><th>balance</th></tr></thead><tbody id="acc4"></tbody></table>
+      <div class="tot ok" id="tot4"></div>
+      <table><thead><tr><th>#</th><th>transfers log</th><th>amount</th></tr></thead><tbody id="log4t"></tbody></table>
+      <div style="margin-top:8px"><span class="cc" id="cA" title="Atomicity: all or nothing">A Atomicity</span><span class="cc" id="cC" title="Consistency: the rules and totals stay valid">C Consistency</span><span class="cc" id="cI" title="Isolation: others never see half-done work">I Isolation</span><span class="cc" id="cD" title="Durability: committed data survives a crash">D Durability</span></div>
+    </section>
+  </div>
+
+  <div class="http">
+    <div><h3>Statements the database ran</h3><pre id="sql4"><span class="empty">Nothing yet.</span></pre></div>
+    <div><h3>HTTP response to the browser</h3><pre id="res4"><span class="empty">No response yet.</span></pre></div>
+  </div>
+
+  <div class="panel" id="an4" hidden></div>
+
+  <div class="panel sheet">
+    <h2>Cheat sheet: transactions and loading screens</h2>
+    <div class="cols">
+      <div>
+        <h3>Transactions (ACID)</h3>
+<pre><span class="ln">BEGIN;</span><span class="ln">UPDATE accounts SET balance = balance - 500 WHERE name = 'Ana';</span><span class="ln">UPDATE accounts SET balance = balance + 500 WHERE name = 'Ben';</span><span class="ln">INSERT INTO transfers (from_acc, to_acc, amount) VALUES ('Ana', 'Ben', 500);</span><span class="ln">COMMIT;   -- or ROLLBACK; if anything failed</span></pre>
+        <ul>
+          <li><b>Atomicity:</b> all statements succeed together, or none of them count.</li>
+          <li><b>Consistency:</b> rules and totals are valid before and after (the bank still holds 1500).</li>
+          <li><b>Isolation:</b> other users never see half-done work.</li>
+          <li><b>Durability:</b> after COMMIT, the data survives a crash.</li>
+          <li>Use a transaction whenever several writes belong together. Keep it short, because open transactions hold locks.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Good loading screens</h3>
+        <ul>
+          <li>Show feedback within a fraction of a second: a spinner for short waits, a skeleton or progress bar for longer ones.</li>
+          <li><b>Disable the button</b> while waiting so a second click cannot send a second request.</li>
+          <li>Change the message if it takes long ("Still working…"), and never spin forever: use a timeout.</li>
+          <li>On timeout, be honest: "We could not confirm it. Check your history before retrying."</li>
+          <li>Make writes <b>idempotent</b>: send a unique request id, and the backend ignores a repeated id. Then retries and double clicks are safe.</li>
+          <li>Always end the loading state on both success and error, and keep the details of errors in the server log.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="l5" hidden>
+  <h1>Lesson 5 Networking: Number systems and IPv4</h1>
+  <p class="sub">Computers think in binary, people read decimal, and network engineers use hex and dotted addresses. Pick a topic, type a value, and watch the working appear one step at a time. The same delay-between-steps auto-play applies. Use Quiz me to test yourself, then press Show me the steps if you get stuck.</p>
+
+  <div class="panel ctrl">
+    <div class="bar">
+      <button class="primary" id="s5">Start</button>
+      <button id="p5" disabled>Pause</button>
+      <button id="x5">Next step</button>
+      <button id="r5">Reset</button>
+      <label class="delay" for="d5">Delay between steps
+        <input id="d5" type="number" min="0.5" max="60" step="0.5" value="3"> seconds</label>
+    </div>
+    <div class="bar">
+      <label class="delay m0" for="t5">Topic
+        <select id="t5">
+          <option value="bd">Binary → Decimal</option><option value="db">Decimal → Binary</option>
+          <option value="dh">Decimal → Hex</option><option value="hd">Hex → Decimal</option>
+          <option value="bh">Binary → Hex</option><option value="hb">Hex → Binary</option>
+          <option value="cl">IPv4 Classful</option><option value="sn">IPv4 Subnetting</option>
+        </select></label>
+      <label class="delay m0" for="v5"><span id="vl5">Binary number</span>
+        <input id="v5" style="width:210px" autocomplete="off"></label>
+      <label class="delay m0" for="pf5" id="pfl5" hidden>Prefix /
+        <input id="pf5" type="number" min="1" max="32" value="26" style="width:80px"></label>
+      <button id="qb5">Quiz me</button>
+    </div>
+    <div class="bar" id="hp5" hidden>
+      <span class="hpx">Need help choosing the prefix?</span>
+      <label class="delay m0" for="ns5">I need <input id="ns5" type="number" min="1" value="4" style="width:80px"> subnets</label>
+      <button id="nsb5">Use</button>
+      <label class="delay m0" for="nh5">or <input id="nh5" type="number" min="1" value="50" style="width:80px"> hosts per subnet</label>
+      <button id="nhb5">Use</button>
+      <span class="hpx" id="hn5"></span>
+    </div>
+    <div class="bar"><div class="chips" id="ch5"><span>Try:</span></div></div>
+  </div>
+
+  <div class="panel" id="qz5" hidden>
+    <h3 style="margin:0 0 6px">Quiz</h3>
+    <div id="qq5" style="font-weight:600"></div>
+    <div class="row"><input id="qa5" autocomplete="off" placeholder="Your answer"><button id="qc5" class="primary">Check</button><button id="qn5">New question</button><button id="qs5">Show me the steps</button></div>
+    <div class="fb" id="qf5"></div>
+  </div>
+
+  <div class="narr" aria-live="polite">
+    <div class="prog" id="prog5"></div>
+    <div class="count"><i id="cbar5"></i></div>
+    <div class="cd" id="cd5">&nbsp;</div>
+    <div class="t" id="n5t">Ready</div>
+    <div class="c" id="n5c">Choose a topic, type a value, then press Start.</div>
+    <p id="n5p">Every number system is just a different way of counting. Binary uses 2 digits, decimal 10, and hex 16.</p>
+  </div>
+
+  <div class="panel" id="wk5"><span class="empty">The working will appear here, one step at a time.</span></div>
+  <div class="ans5" id="ans5" hidden></div>
+
+  <div class="panel sheet">
+    <h2>Cheat sheet</h2>
+    <div class="cols">
+      <div>
+        <h3>Binary, decimal and hex</h3>
+        <div class="scroll"><table class="small"><thead><tr><th>Dec</th><th>Hex</th><th>Binary</th><th>Dec</th><th>Hex</th><th>Binary</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td>0000</td><td>8</td><td>8</td><td>1000</td></tr><tr><td>1</td><td>1</td><td>0001</td><td>9</td><td>9</td><td>1001</td></tr>
+<tr><td>2</td><td>2</td><td>0010</td><td>10</td><td>A</td><td>1010</td></tr><tr><td>3</td><td>3</td><td>0011</td><td>11</td><td>B</td><td>1011</td></tr>
+<tr><td>4</td><td>4</td><td>0100</td><td>12</td><td>C</td><td>1100</td></tr><tr><td>5</td><td>5</td><td>0101</td><td>13</td><td>D</td><td>1101</td></tr>
+<tr><td>6</td><td>6</td><td>0110</td><td>14</td><td>E</td><td>1110</td></tr><tr><td>7</td><td>7</td><td>0111</td><td>15</td><td>F</td><td>1111</td></tr></tbody></table></div>
+        <p class="small">Weights in one octet: 128, 64, 32, 16, 8, 4, 2, 1. One hex digit is exactly 4 bits, so 2 hex digits make one byte.</p>
+        <h3>Subnet masks you meet most</h3>
+        <div class="scroll"><table class="small"><thead><tr><th>Prefix</th><th>Mask</th><th>Block size</th><th>Usable hosts</th></tr></thead><tbody>
+<tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td></tr><tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+<tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td></tr><tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+<tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td></tr><tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>6</td></tr>
+<tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td></tr></tbody></table></div>
+      </div>
+      <div>
+        <h3>IPv4 classful</h3>
+        <div class="scroll"><table class="small"><thead><tr><th>Class</th><th>First bits</th><th>First octet</th><th>Default mask</th><th>Use</th></tr></thead><tbody>
+<tr><td>A</td><td>0</td><td>1 to 126</td><td>255.0.0.0 (/8)</td><td>Very large networks</td></tr>
+<tr><td>B</td><td>10</td><td>128 to 191</td><td>255.255.0.0 (/16)</td><td>Medium networks</td></tr>
+<tr><td>C</td><td>110</td><td>192 to 223</td><td>255.255.255.0 (/24)</td><td>Small networks</td></tr>
+<tr><td>D</td><td>1110</td><td>224 to 239</td><td>none</td><td>Multicast</td></tr>
+<tr><td>E</td><td>1111</td><td>240 to 255</td><td>none</td><td>Reserved</td></tr></tbody></table></div>
+        <ul class="small">
+          <li>Private ranges: 10.0.0.0/8, 172.16.0.0 to 172.31.255.255, 192.168.0.0/16.</li>
+          <li>127.x.x.x is loopback (this computer). 169.254.x.x is APIPA (no DHCP answer).</li>
+          <li>Network address: host bits all 0. Broadcast: host bits all 1. Usable hosts = 2<sup>host bits</sup> − 2.</li>
+          <li>Subnets = 2<sup>borrowed bits</sup>. Borrowed bits = new prefix − default prefix.</li>
+          <li>Find the network address by ANDing the IP with the mask, bit by bit.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---------- fake database + helpers ---------- */
+const hash = s => { let h = 5381; for (const c of 'salt$' + s) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(16).padStart(8, '0'); };
+const DB = [
+  { id: 1, username: 'erwin',  hash: hash('pass123') },
+  { id: 2, username: 'maria',  hash: hash('maria2026') },
+  { id: 3, username: 'admin',  hash: hash('admin!') }
+];
+const $ = id => document.getElementById(id);
+const POS = { browser: '12%', server: '50%', db: '88%' };
+const FAIL = { ok: false, message: 'Invalid username or password' };
+
+/* ---------- build the steps for the current inputs ---------- */
+function buildSteps(u, p) {
+  const body = JSON.stringify({ username: u, password: p });
+  const reqText = `POST /api/login HTTP/1.1\nHost: example.com\nContent-Type: application/json\n\n${body}`;
+  const user = DB.find(r => r.username === u);
+  const S = [];
+
+  // 1. frontend validation
+  if (!u.trim() || !p) {
+    S.push({ at: 'browser', title: 'Frontend checks the form', cat: 'Frontend', text: 'Before sending anything, the browser JavaScript checks that both fields are filled. One is empty, so the request is never sent. This saves time, but the server must still check everything itself, because anyone can bypass the browser.', page: ['warn', 'Please fill in both fields', 'The form stopped here. No request left your device.'] });
+    return S;
+  }
+  S.push({ at: 'browser', title: 'Frontend checks the form', cat: 'Frontend', text: 'You pressed Log in. JavaScript confirms both fields are filled, then builds a request instead of reloading the page.' });
+
+  // 2. request travels
+  S.push({ at: 'server', move: ['browser', 'server', 'POST /api/login', ''], title: 'Request travels to the API', cat: 'Network', text: 'The browser sends an HTTP request to the API endpoint /api/login. The method POST means "here is data to process". Your credentials are inside the body as JSON. Real sites send this over HTTPS so it is encrypted in transit.', req: reqText });
+
+  // 3. server parses
+  S.push({ at: 'server', lines: [1, 2], title: 'Server receives and reads the request', cat: 'Backend', text: 'The server matches the URL to the right function (the route) and pulls username and password out of the request body.' });
+
+  // 4. query db
+  S.push({ at: 'db', move: ['server', 'db', 'findUser("' + u + '")', 'db'], lines: [3], title: 'Server asks the database', cat: 'Backend to database', text: 'The server never trusts the browser to say who exists. It asks the database to look up a user with this username.' });
+
+  // 5. db answers
+  S.push({ at: 'server', move: ['db', 'server', user ? 'row found' : 'no row', 'db'], lines: [3], row: user ? user.id : -1, title: user ? 'Database returns the user row' : 'Database finds nobody', cat: 'Database', text: user ? 'A row with this username exists. The database returns it, including the stored password hash. It does NOT return your plain password, because it never had it.' : 'There is no row with that username, so the database returns nothing.' });
+
+  // 6. decision
+  let ok = false;
+  if (!user) {
+    S.push({ at: 'server', lines: [4], title: 'Server rejects: no such user', cat: 'Backend', text: 'No user means login fails. Notice the message is the same as for a wrong password. That is on purpose: it stops attackers from learning which usernames exist.' });
+  } else {
+    ok = hash(p) === user.hash;
+    S.push({ at: 'server', lines: ok ? [5, 6] : [5, 6], row: user.id, rowState: ok ? 'good' : 'fail', compare: [hash(p), user.hash], title: ok ? 'Hashes match: password is correct' : 'Hashes differ: password is wrong', cat: 'Backend', text: `The server hashes what you typed (${hash(p)}) and compares it with the stored hash (${user.hash}). ` + (ok ? 'They are identical, so the password must be the same.' : 'They are different, so the password is not the same.') });
+  }
+
+  // 7. response travels
+  const token = 'tok_' + hash(u + 'secret').repeat(2);
+  const resBody = ok ? { ok: true, user: u, token } : FAIL;
+  const resText = ok ? `HTTP/1.1 200 OK\nContent-Type: application/json\n\n${JSON.stringify(resBody, null, 2)}` : `HTTP/1.1 401 Unauthorized\nContent-Type: application/json\n\n${JSON.stringify(resBody, null, 2)}`;
+  S.push({ at: 'browser', move: ['server', 'browser', ok ? '200 OK' : '401 Unauthorized', ok ? 'ok' : 'bad'], lines: ok ? [7] : (user ? [6] : [4]), res: resText, title: ok ? 'Server accepts: 200 OK' : 'Server rejects: 401 Unauthorized', cat: 'Response', text: ok ? 'The server answers with status 200 (success) and a token, a temporary pass that proves you logged in. The browser will attach it to later requests so you do not log in every time.' : 'The server answers with status 401, meaning "not authenticated". No token is given.' });
+
+  // 8. render
+  S.push(ok
+    ? { at: 'browser', title: 'Frontend shows the result', cat: 'Frontend', text: 'JavaScript reads the response, sees ok: true, saves the token, and changes the page to the logged-in view.', page: ['ok', 'Welcome back, ' + u, 'Token saved: ' + token.slice(0, 14) + '…'] }
+    : { at: 'browser', title: 'Frontend shows the error', cat: 'Frontend', text: 'JavaScript reads the response, sees ok: false, and shows the message under the form.', page: ['bad', 'Invalid username or password', 'Check your details and try again.'] });
+  return S;
+}
+
+/* ---------- UI state ---------- */
+let steps = [], i = -1, timer = null;
+
+function renderRows(hl, st) {
+  $('rows').innerHTML = DB.map(r => `<tr class="${r.id === hl ? (st || 'find') : ''}"><td>${r.id}</td><td>${r.username}</td><td class="h">${r.hash}</td></tr>`).join('');
+}
+function setOn(at) {
+  ['browser', 'server', 'db'].forEach(k => { $('n-' + k).classList.toggle('on', k === at); $('p-' + k).classList.toggle('on', k === at); });
+}
+function movePacket(m) {
+  const pk = $('packet');
+  if (!m) { pk.classList.remove('show'); return; }
+  const [from, to, label, kind] = m;
+  pk.className = 'packet'; pk.style.transition = 'none'; pk.style.left = POS[from]; pk.textContent = label;
+  void pk.offsetWidth;
+  pk.classList.add('show'); if (kind) pk.classList.add(kind);
+  pk.style.transition = ''; pk.style.left = POS[to];
+}
+function lines(ls) {
+  document.querySelectorAll('.ln').forEach(el => { el.classList.toggle('hit', !!ls && ls.includes(+el.dataset.l)); });
+}
+function show(n) {
+  const s = steps[n];
+  setOn(s.at); movePacket(s.move || null); lines(s.lines);
+  renderRows(s.row, s.rowState);
+  $('nt').textContent = s.title; $('nc').textContent = s.cat; $('np').textContent = s.text;
+  if (s.req) $('req').textContent = s.req;
+  if (s.res) $('res').textContent = s.res;
+  if (s.page) { const pg = $('page'); pg.className = 'page ' + s.page[0]; pg.innerHTML = `<b>${s.page[1]}</b>${s.page[2]}`; }
+  $('prog').innerHTML = steps.map((_, k) => `<i class="${k < n ? 'done' : k === n ? 'cur' : ''}"></i>`).join('');
+  const last = n === steps.length - 1;
+  $('next').textContent = last ? 'Done. Try another' : 'Next step';
+  if (last) stopAuto();
+}
+let running = false, tm = null, tk = null, deadline = 0;
+const last = () => steps.length > 0 && i >= steps.length - 1;
+function delayMs() { let v = parseFloat($('delay').value); if (!(v > 0)) v = 3; return Math.min(Math.max(v, 0.3), 60) * 1000; }
+function clearTimers() { clearTimeout(tm); clearInterval(tk); tm = tk = null; const c = $('cbar'); c.style.transition = 'none'; c.style.width = '0'; $('cd').innerHTML = '&nbsp;'; }
+function ui() {
+  $('pause').disabled = !steps.length || last();
+  $('pause').textContent = running ? 'Pause' : (steps.length && !last() ? 'Resume' : 'Pause');
+  $('start').textContent = last() ? 'Run again' : 'Start';
+}
+function show(n) {
+  const s = steps[n];
+  setOn(s.at); movePacket(s.move || null); lines(s.lines);
+  renderRows(s.row, s.rowState);
+  $('nt').textContent = s.title; $('nc').textContent = 'Step ' + (n + 1) + ' of ' + steps.length + ' · ' + s.cat; $('np').textContent = s.text;
+  if (s.req) $('req').textContent = s.req;
+  if (s.res) $('res').textContent = s.res;
+  if (s.page) { const pg = $('page'); pg.className = 'page ' + s.page[0]; pg.innerHTML = `<b>${s.page[1]}</b>${s.page[2]}`; }
+  $('prog').innerHTML = steps.map((_, k) => `<i class="${k < n ? 'done' : k === n ? 'cur' : ''}"></i>`).join('');
+  if (last()) { running = false; clearTimers(); $('cd').textContent = 'Process finished.'; }
+  ui();
+}
+function reset() {
+  running = false; clearTimers(); steps = []; i = -1;
+  $('packet').className = 'packet'; setOn('browser'); lines(null); renderRows(0);
+  $('req').innerHTML = '<span class="empty">Nothing sent yet.</span>';
+  $('res').innerHTML = '<span class="empty">No response yet.</span>';
+  $('page').className = 'page'; $('page').textContent = 'The result of your login will appear here.';
+  $('nt').textContent = 'Ready'; $('nc').textContent = 'Set a delay, then press Start. It runs by itself until the process ends.';
+  $('np').textContent = 'A login is a conversation: the browser asks a question ("are these credentials right?"), the server checks with the database, and the server answers yes or no.';
+  $('prog').innerHTML = ''; ui();
+}
+function advance() {
+  if (!steps.length || last()) { reset(); steps = buildSteps($('u').value, $('pw').value); }
+  i++; show(i);
+}
+function schedule() {
+  clearTimers();
+  if (!running || last()) return;
+  const d = delayMs(); deadline = Date.now() + d;
+  const c = $('cbar'); void c.offsetWidth; c.style.transition = 'width ' + d + 'ms linear'; c.style.width = '100%';
+  const tick = () => { $('cd').textContent = 'Next step in ' + Math.max(0, (deadline - Date.now()) / 1000).toFixed(1) + ' s'; };
+  tick(); tk = setInterval(tick, 100);
+  tm = setTimeout(() => { advance(); schedule(); }, d);
+}
+function start() { reset(); steps = buildSteps($('u').value, $('pw').value); running = true; advance(); schedule(); }
+function pauseResume() {
+  if (!steps.length || last()) return;
+  running = !running;
+  if (running) schedule(); else { clearTimers(); $('cd').textContent = 'Paused. Press Resume to continue automatically.'; }
+  ui();
+}
+function manualNext() {
+  if (running) { running = false; clearTimers(); $('cd').textContent = 'Paused. Press Resume to continue automatically.'; }
+  advance(); if (!last()) $('cd').textContent = 'Paused. Press Resume to continue automatically.';
+}
+
+$('start').onclick = start;
+$('pause').onclick = pauseResume;
+$('next').onclick = manualNext;
+$('reset').onclick = reset;
+$('loginBtn').onclick = start;
+$('delay').addEventListener('input', () => { if (running) schedule(); });
+$('eye').onclick = () => { const f = $('pw'); const h = f.type === 'password'; f.type = h ? 'text' : 'password'; $('eye').textContent = h ? 'Hide' : 'Show'; };
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('u').value = c.dataset.u; $('pw').value = c.dataset.p; reset(); });
+['u', 'pw'].forEach(id => $(id).addEventListener('input', () => { if (steps.length) reset(); }));
+renderRows(0);
+
+/* ================= Lesson 2: many logins at once ================= */
+const TIMEOUT = 4;
+const SC = {
+  rush:   { name: 'Enrollment rush', a: [2, 4, 8, 14, 20, 24, 24, 20, 14, 8, 4, 2], bot: 0 },
+  normal: { name: 'Normal day',      a: [3, 3, 4, 3, 3, 4, 3, 3, 3, 4, 3, 3],      bot: 0 },
+  flood:  { name: 'Bot attack flood', a: [5, 10, 30, 45, 45, 45, 45, 30, 10, 5, 2, 0], bot: 0.6 }
+};
+const LN = [
+  { id: 'A', short: 'A. One at a time', name: 'A. One at a time, unlimited waiting', cap: 3, qmax: Infinity, crashAt: 40, rl: false, sv: '1 worker<br>3 logins per tick',
+    desc: 'One worker handles one login at a time, and every waiting connection stays in memory with no limit. Simple, but a rush can crash it.' },
+  { id: 'B', short: 'B. Worker pool', name: 'B. Worker pool + limited waiting room', cap: 8, qmax: 20, rl: false, sv: 'worker pool<br>8 per tick',
+    desc: 'A fixed team of workers and a waiting room with a size limit. When it is full the server answers "503 busy" instead of dying.' },
+  { id: 'C', short: 'C. Async + rate limit', name: 'C. Async code + rate limiting', cap: 14, qmax: 40, rl: true, sv: 'async code<br>14 per tick',
+    desc: 'Non-blocking code does more work per second, and a token bucket blocks abusive clients (429) before they cost anything.' },
+  { id: 'D', short: 'D. Load balancer', name: 'D. Load balancer + 3 servers', cap: 24, qmax: 60, rl: false, sv: '3 servers<br>24 per tick',
+    desc: 'A load balancer shares users across 3 servers (round-robin). Three times the capacity, but bots still get through.' }
+];
+let T = 0, st2 = null, sc2 = SC.rush, realTotal = 0;
+const R2 = { run: false, tm: null, tk: null, dl: 0 };
+
+const fin2 = () => T > 0 && ((T >= sc2.a.length && st2.every(x => !x.q.length && !x.down)) || T >= sc2.a.length + 10);
+function d2ms() { let v = parseFloat($('d2').value); if (!(v > 0)) v = 3; return Math.min(Math.max(v, 0.3), 60) * 1000; }
+function clr2() { clearTimeout(R2.tm); clearInterval(R2.tk); R2.tm = R2.tk = null; const c = $('cbar2'); c.style.transition = 'none'; c.style.width = '0'; $('cd2').innerHTML = '&nbsp;'; }
+function ui2() {
+  const f = fin2();
+  $('p2').disabled = T === 0 || f;
+  $('p2').textContent = R2.run ? 'Pause' : (T > 0 && !f ? 'Resume' : 'Pause');
+  $('s2').textContent = f ? 'Run again' : 'Start';
+}
+function init2() {
+  sc2 = SC[$('sc').value]; T = 0; realTotal = 0;
+  st2 = LN.map(() => ({ q: [], down: 0, s: { served: 0, rej: 0, tout: 0, lost: 0, blk: 0, crashes: 0, peak: 0 } }));
+  const mx = Math.max(...sc2.a);
+  $('traf').innerHTML = sc2.a.map(n => `<div title="${n} users" style="height:${Math.max(3, n / mx * 100)}%"></div>`).join('');
+  $('lanes').innerHTML = LN.map(L => `<section class="lane" id="L${L.id}"><h3>${L.name}</h3><p class="d">${L.desc}</p>
+    <div class="flow"><div class="qbox" id="q${L.id}"></div><div class="srv ok" id="v${L.id}"><b>Server</b><br>${L.sv}<br><b id="t${L.id}">Calm</b></div></div>
+    <div class="gl"><span>Memory used by waiting users</span><span id="p${L.id}">0%</span></div><div class="gauge"><i id="g${L.id}"></i></div>
+    <div class="stats" id="m${L.id}"></div><div class="ev" id="e${L.id}"></div><div class="crash" id="c${L.id}"></div></section>`).join('');
+  $('an').hidden = true; render2(null);
+}
+function evText(e) {
+  const p = [e.n + ' arrive'];
+  if (e.served) p.push(e.served + ' served');
+  if (e.rej) p.push(e.rej + ' rejected (503)');
+  if (e.tout) p.push(e.tout + ' gave up');
+  if (e.lost) p.push(e.lost + ' lost');
+  if (e.blk) p.push(e.blk + ' bots blocked');
+  if (e.back) p.push('back online');
+  return 'This tick: ' + p.join(' · ');
+}
+function render2(E) {
+  LN.forEach((L, ix) => {
+    const S = st2[ix], s = S.s, dead = S.down > 0;
+    const mem = dead ? 0 : Math.min(100, L.crashAt ? S.q.length / L.crashAt * 100 : S.q.length / L.qmax * 100);
+    const lvl = dead || mem >= 85 ? 'over' : mem >= 50 ? 'busy' : 'ok';
+    $('L' + L.id).classList.toggle('dead', dead);
+    $('c' + L.id).innerHTML = dead ? `CRASHED<small>Restarting, ${S.down} tick${S.down > 1 ? 's' : ''} left. New users are refused.</small>` : '';
+    $('v' + L.id).className = 'srv ' + lvl;
+    $('t' + L.id).textContent = dead ? 'CRASHED' : lvl === 'over' ? 'Overloaded' : lvl === 'busy' ? 'Busy' : 'Calm';
+    const g = $('g' + L.id); g.style.width = mem + '%'; g.style.background = lvl === 'over' ? 'var(--red)' : lvl === 'busy' ? 'var(--amber)' : 'var(--green)';
+    $('p' + L.id).textContent = Math.round(mem) + '%';
+    $('q' + L.id).innerHTML = (S.q.slice(0, 60).map(u => `<span class="u${u.b ? ' bot' : ''}"></span>`).join('') + (S.q.length > 60 ? `<small>+${S.q.length - 60}</small>` : '')) || '<small>empty</small>';
+    $('m' + L.id).textContent = `Served ${s.served} · Rejected (503) ${s.rej} · Timed out ${s.tout} · Lost in crash ${s.lost}` + (L.rl ? ` · Bots blocked (429) ${s.blk}` : '');
+    $('e' + L.id).textContent = E ? evText(E[ix]) : '';
+  });
+  [...$('traf').children].forEach((b, k) => { b.className = k < T - 1 ? 'past' : k === T - 1 ? 'now' : ''; });
+}
+function tick2() {
+  const n = sc2.a[T] || 0, bots = Math.round(n * sc2.bot);
+  realTotal += n - bots; T++;
+  const items = []; for (let k = 0; k < n; k++) items.push(Math.floor((k + 1) * bots / n) > Math.floor(k * bots / n));
+  const E = LN.map((L, ix) => {
+    const S = st2[ix], s = S.s, e = { n, served: 0, rej: 0, tout: 0, lost: 0, blk: 0, crash: false, back: false, down: S.down > 0 };
+    if (S.down > 0) {
+      e.lost = items.filter(b => !b).length; s.lost += e.lost; S.down--; if (S.down === 0) e.back = true;
+    } else {
+      S.q.forEach(u => u.a++);
+      S.q = S.q.filter(u => { if (u.a > TIMEOUT) { if (!u.b) e.tout++; return false; } return true; });
+      let seen = 0;
+      items.forEach(b => {
+        if (b && L.rl && seen++ % 10 !== 0) { e.blk++; return; }
+        if (S.q.length < L.qmax) S.q.push({ a: 0, b }); else if (!b) e.rej++;
+      });
+      s.tout += e.tout; s.blk += e.blk; s.rej += e.rej;
+      s.peak = Math.max(s.peak, Math.min(100, L.crashAt ? S.q.length / L.crashAt * 100 : S.q.length / L.qmax * 100));
+      if (L.crashAt && S.q.length > L.crashAt) {
+        e.lost = S.q.filter(u => !u.b).length; s.lost += e.lost; s.crashes++; S.q = []; S.down = 3; e.crash = true;
+      } else {
+        S.q.splice(0, L.cap).forEach(u => { if (!u.b) e.served++; }); s.served += e.served;
+      }
+    }
+    return e;
+  });
+  render2(E);
+  const [a, b, c, d] = E, bits = [];
+  if (a.crash) bits.push('Lane A crashed. Its waiting line grew past what memory can hold, so every waiting user was dropped, and new visitors get "connection refused" for 3 ticks.');
+  else if (a.back) bits.push('Lane A is back online, but the users it lost have already left.');
+  else if (a.down) bits.push('Lane A is still down. Visitors get "connection refused".');
+  else if (a.tout) bits.push(`Lane A: ${a.tout} users waited too long and gave up (timeout).`);
+  if (b.rej) bits.push(`Lane B's waiting room is full, so it answers "503 busy" to ${b.rej} users straight away. It stays alive.`);
+  if (c.blk) bits.push(`Lane C's token bucket blocked ${c.blk} bot requests (429) before they used a worker.`);
+  if (!bits.length) bits.push(n ? 'Every design keeps up with this traffic.' : 'No new users. The waiting lines drain.');
+  $('n2t').textContent = `Tick ${T}: ${n} users arrive` + (n > 0 && n === Math.max(...sc2.a) ? ' (peak)' : '');
+  $('n2c').textContent = T <= sc2.a.length ? `Tick ${T} of ${sc2.a.length}` : `Tick ${T}, draining the lines`;
+  $('n2p').textContent = bits.join(' ');
+  if (fin2()) { R2.run = false; clr2(); $('cd2').textContent = 'Process finished. Scroll down for the analysis.'; analysis2(); }
+  ui2();
+}
+function analysis2() {
+  const rows = LN.map((L, ix) => { const s = st2[ix].s; return { L, s, p: realTotal ? Math.round(s.served / realTotal * 100) : 100 }; });
+  const sorted = rows.slice().sort((x, y) => y.p - x.p), best = sorted[0], worst = sorted[sorted.length - 1];
+  const A = st2[0].s;
+  let v = worst.p >= 95
+    ? 'With this traffic every design copes. They only differ under stress, so try Enrollment rush or Bot attack flood.'
+    : `${best.L.short} served the most real users (${best.p}%). ${worst.L.short} did worst (${worst.p}%).` + (A.crashes ? ` Lane A crashed ${A.crashes} time${A.crashes > 1 ? 's' : ''}, and everyone waiting at that moment was lost.` : '');
+  $('an').innerHTML = `<h2>Analysis: ${sc2.name}</h2><div class="scroll"><table><thead><tr><th>Design</th><th>Real users served</th><th>Success</th><th>Rejected 503</th><th>Timed out</th><th>Lost in crash</th><th>Bots blocked</th><th>Crashes</th><th>Peak memory</th></tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.p >= 90 ? 'good' : r.p < 50 ? 'fail' : ''}"><td>${r.L.short}</td><td>${r.s.served} of ${realTotal}</td><td><b>${r.p}%</b></td><td>${r.s.rej}</td><td>${r.s.tout}</td><td>${r.s.lost}</td><td>${r.L.rl ? r.s.blk : '-'}</td><td>${r.s.crashes}</td><td>${Math.round(r.s.peak)}%</td></tr>`).join('') +
+    `</tbody></table></div><p class="v">${v}</p><ul>
+    <li><b>Queue (first in, first out):</b> users are served in the order they arrive. An unlimited queue hides the problem until memory runs out, which is exactly how lane A crashes.</li>
+    <li><b>Limited queue, fail fast:</b> answering "503 busy" quickly is better than collapsing. The server survives and users can retry.</li>
+    <li><b>Rate limiting (token bucket):</b> each client gets a few tokens that refill slowly. No tokens, no service. Bots spend theirs fast, so real users are protected.</li>
+    <li><b>Load balancing (round-robin):</b> requests are shared across servers, which adds capacity. It does not stop bots on its own.</li>
+    <li><b>In real systems</b> these are combined, plus caching and a database connection pool. The numbers here are simplified for learning.</li></ul>`;
+  $('an').hidden = false;
+}
+function sch2() {
+  clr2(); if (!R2.run || fin2()) return;
+  const d = d2ms(); R2.dl = Date.now() + d;
+  const c = $('cbar2'); void c.offsetWidth; c.style.transition = 'width ' + d + 'ms linear'; c.style.width = '100%';
+  const t = () => { $('cd2').textContent = 'Next tick in ' + Math.max(0, (R2.dl - Date.now()) / 1000).toFixed(1) + ' s'; };
+  t(); R2.tk = setInterval(t, 100);
+  R2.tm = setTimeout(() => { tick2(); sch2(); }, d);
+}
+function reset2() { R2.run = false; clr2(); init2(); $('n2t').textContent = 'Ready'; $('n2c').textContent = 'Choose the traffic, set a delay, then press Start. It runs by itself until the rush is over and the lines are empty.'; $('n2p').textContent = 'The question is simple: when far more people arrive than the server can handle at once, what does each design do?'; ui2(); }
+function start2() { reset2(); R2.run = true; tick2(); sch2(); }
+function pause2() {
+  if (T === 0 || fin2()) return;
+  R2.run = !R2.run;
+  if (R2.run) sch2(); else { clr2(); $('cd2').textContent = 'Paused. Press Resume to continue automatically.'; }
+  ui2();
+}
+function next2() {
+  if (fin2()) reset2();
+  if (R2.run) { R2.run = false; clr2(); }
+  tick2(); if (!fin2()) $('cd2').textContent = 'Paused. Press Resume to continue automatically.';
+}
+$('s2').onclick = start2; $('p2').onclick = pause2; $('x2').onclick = next2; $('r2').onclick = reset2;
+$('sc').onchange = reset2;
+$('d2').addEventListener('input', () => { if (R2.run) sch2(); });
+
+/* ================= Lesson 3: saving data to SQL ================= */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hsh = s => '$2b$' + hash(s) + hash(s + 'x');
+const SEED3 = g => [{ id: 1, u: 'admin', pw: g ? hsh('admin!') : 'admin!', a: 30 }, { id: 2, u: 'erwin', pw: g ? hsh('pass123') : 'pass123', a: 20 }];
+const CODE3 = {
+  'bad-signup': [
+    "app.post('/api/signup', async (req, res) => {",
+    "  const { username, password, age } = req.body;",
+    "  const sql = \"INSERT INTO users (username, password, age) VALUES ('\" + username + \"', '\" + password + \"', \" + age + \")\";",
+    "  const result = await db.query(sql);",
+    "  res.json(result);",
+    "});"],
+  'good-signup': [
+    "app.post('/api/signup', async (req, res) => {",
+    "  const { username, password, age } = req.body;",
+    "  const err = validate(username, password, age);",
+    "  if (err) return res.status(400).json({ error: err });",
+    "  const hash = await bcrypt.hash(password, 12);",
+    "  try {",
+    "    await db.query('INSERT INTO users (username, password, age) VALUES (?, ?, ?)', [username, hash, age]);",
+    "    res.status(201).json({ ok: true });",
+    "  } catch (e) {",
+    "    if (e.code === 'DUPLICATE') return res.status(409).json({ error: 'Username taken' });",
+    "    res.status(500).json({ error: 'Something went wrong' });",
+    "  }",
+    "});"],
+  'bad-login': [
+    "app.post('/api/login', async (req, res) => {",
+    "  const { username, password } = req.body;",
+    "  const sql = \"SELECT * FROM users WHERE username='\" + username + \"' AND password='\" + password + \"'\";",
+    "  const rows = await db.query(sql);",
+    "  if (rows.length) return res.json({ ok: true, user: rows[0] });",
+    "  res.status(401).json({ ok: false });",
+    "});"],
+  'good-login': [
+    "app.post('/api/login', async (req, res) => {",
+    "  const { username, password } = req.body;",
+    "  if (!username || !password) return res.status(400).json({ error: 'Required' });",
+    "  const rows = await db.query('SELECT id, username, password FROM users WHERE username = ?', [username]);",
+    "  const user = rows[0];",
+    "  if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ error: 'Invalid username or password' });",
+    "  res.json({ ok: true, user: user.username });",
+    "});"]
+};
+function val3(act, U, P, A) {
+  if (!U.trim()) return 'Username is required';
+  if (!P) return 'Password is required';
+  if (act === 'login') return '';
+  if (U.length > 30) return 'Username must be 30 characters or less';
+  if (P.length < 6) return 'Password needs at least 6 characters';
+  if (!/^\d+$/.test(A) || A < 13 || A > 120) return 'Age must be a whole number from 13 to 120';
+  return '';
+}
+const isDrop = s => /'\s*\)\s*;\s*drop\s+table/i.test(s);
+const isTaut = s => /'\s*or\s+'?(\w+)'?\s*=\s*'?\1/i.test(s);
+const isCmt = s => /'\s*(--|#)/.test(s);
+const SYN = 'You have an error in your SQL syntax; check the manual that corresponds to your server version for the right syntax to use near ';
+
+function plan3(act, mode, byp, U, P, A) {
+  const good = mode === 'good', S = [], rows = SEED3(good); let gone = false;
+  const snap = (hl, hs, flag) => ({ rows: rows.map(r => ({ ...r })), gone, hl, hs, flag });
+  const body = act === 'signup' ? { username: U, password: P, age: A } : { username: U, password: P };
+  const reqT = `POST /api/${act} HTTP/1.1\nContent-Type: application/json\n\n${JSON.stringify(body)}`;
+  const V = good ? val3(act, U, P, A) : '';
+  const tail = (code, cls, b, ln, rt, page, ft, vd) => {
+    S.push({ at: 'browser', move: ['server', 'browser', code, cls], lines: ln, res: `HTTP/1.1 ${code}\nContent-Type: application/json\n\n${JSON.stringify(b, null, 2)}`, title: 'Server responds: ' + code, cat: 'Response', text: rt });
+    S.push({ at: 'browser', title: vd.f, cat: 'Frontend', text: ft, page });
+    return { steps: S, verdict: vd };
+  };
+  const near = (sql, pos) => "'" + sql.slice(pos + 1).replace(/\n/g, ' ').slice(0, 38) + "' at line 2";
+
+  if (good && V && !byp) {
+    S.push({ at: 'browser', title: 'Frontend validation stops the request', cat: 'Frontend', text: `The browser checks the form first and finds a problem: "${V}". The user gets instant feedback, and the server and database are never bothered. This check is only a convenience, because anyone can skip the browser (tick the box above to see that).`, page: ['warn', V, 'Nothing was sent to the server or the database.'], db: snap() });
+    return { steps: S, verdict: { k: 'good', t: 'Caught early by the frontend', x: 'Bad input was stopped before it travelled anywhere. Tick "Skip the browser check" to see why the backend must validate again.' } };
+  }
+  S.push({ at: 'browser', title: good ? (V ? 'Browser check skipped' : 'Frontend validates the form') : 'Frontend sends whatever was typed', cat: 'Frontend',
+    text: good ? (V ? 'This request comes from a tool such as curl or Postman, so the browser check never ran. Attackers do exactly this.' : 'Required fields, length and number format all look fine, so the request goes out. This is a convenience check, not the security.') : 'This form has no checks at all. Empty, too long, the wrong type, or full of SQL symbols: all of it is sent exactly as typed.', db: snap() });
+  S.push({ at: 'server', move: ['browser', 'server', 'POST /api/' + act, ''], title: 'Request travels to the API', cat: 'Network', text: 'The typed values travel to the backend as JSON in the request body.', req: reqT });
+
+  if (good && V) {
+    S.push({ at: 'server', lines: act === 'signup' ? [2, 3] : [2], title: 'Backend validates again', cat: 'Backend', text: `The backend does not trust the browser. Its own check finds "${V}", so it refuses before touching the database.` });
+    return tail('400 Bad Request', 'bad', { error: V }, act === 'signup' ? [3] : [2], 'Status 400 means the request itself was wrong. Nothing reached the database.', ['warn', V, 'The server refused the request.'], 'The frontend shows the message the server sent back.', { k: 'good', t: 'The backend did not trust the browser', x: 'Even with the browser check bypassed, the server-side validation blocked the bad input. Frontend validation helps users, backend validation protects the system.', f: 'Frontend shows the server message' });
+  }
+
+  /* ---------- SIGN UP, improper ---------- */
+  if (act === 'signup' && !good) {
+    const parts = [["INSERT INTO users (username, password, age)\nVALUES ('", 0], [U, 1], ["', '", 0], [P, 1], ["', ", 0], [A, 1], [");", 0]];
+    const sql = parts.map(x => x[0]).join(''), offU = parts[0][0].length, offP = offU + U.length + parts[2][0].length;
+    S.push({ at: 'server', lines: [1, 2], sql: { parts }, title: 'Backend glues your text into an SQL string', cat: 'Backend', text: 'The backend pastes the typed values straight into the SQL text (the red parts are user input). The database cannot tell which part is the command and which part is data.' });
+    S.push({ at: 'db', move: ['server', 'db', 'raw SQL string', 'db'], lines: [3], title: 'Backend sends the string to the database', cat: 'Backend to database', text: 'The finished string is sent to the database to run, exactly as built.', db: snap() });
+    let kind = 'ok', err = '', flag = '', exId = 0;
+    const word = /^[a-z_]\w*$/i.test(A);
+    if (isDrop(U) || isDrop(P)) { kind = 'drop'; gone = true; flag = 'SQL syntax'; }
+    else if (U.includes("'") || P.includes("'")) { kind = 'err'; err = SYN + near(sql, U.includes("'") ? offU + U.indexOf("'") : offP + P.indexOf("'")); flag = 'SQL syntax'; }
+    else if (A === '' || !/^-?\d+(\.\d+)?$/.test(A)) { kind = 'err'; err = word ? `Unknown column '${A}' in 'field list'` : SYN + `'${A})' at line 2`; flag = word ? 'INT' : 'SQL syntax'; }
+    else if (U.length > 30) { kind = 'err'; err = "Data too long for column 'username' at row 1"; flag = 'VARCHAR(30)'; }
+    else if (rows.some(r => r.u === U)) { kind = 'err'; err = `Duplicate entry '${U}' for key 'users.username'`; flag = 'UNIQUE'; exId = rows.find(r => r.u === U).id; }
+    else rows.push({ id: 3, u: U, pw: P, a: Math.round(+A) });
+    const T = { drop: ['Database runs BOTH commands', 'The input closed the string, ended the statement with a semicolon and added a second command: DROP TABLE users. The database obeyed. The whole users table is gone.'],
+      err: ['Database cannot run it', 'The database rejects the command: ' + err],
+      ok: ['Database inserts the row', 'The row was saved. Look at the password column: it is stored as plain text, readable by anyone who can see the database.'] }[kind];
+    S.push({ at: 'server', move: ['db', 'server', kind === 'err' ? 'ERROR' : 'OK', kind === 'err' ? 'bad' : 'db'], lines: [3], title: T[0], cat: 'Database', text: T[1], db: snap(kind === 'ok' ? 3 : exId, kind === 'ok' ? 'good' : 'fail', flag) });
+    if (kind === 'err') {
+      S.push({ at: 'server', lines: [3], title: 'The error is not handled', cat: 'Backend', text: 'There is no try/catch, so the database error bubbles up. The framework sends the raw SQL error to the user, which reveals the table, the columns and the query itself.' });
+      const why = { 'SQL syntax': ['An honest input broke the query', 'The apostrophe (or another symbol) ended the SQL string early, so the database could not read the command. A name like O\'Brien is perfectly normal, yet it breaks this backend. Nothing was saved, and the error leaked internal details. The same flaw is what attackers use for SQL injection.'], 'INT': ['Wrong data type reached the database', 'The age was pasted in as if it were SQL, so the database looked for a column with that name. No validation checked that age is a number.'], 'VARCHAR(30)': ['Too-long text reached the database', 'Nothing checked the length, so the database itself refused it. The user sees a scary internal error instead of "username too long".'], 'UNIQUE': ['A duplicate was not handled', 'The UNIQUE rule protected the data, but the backend did not catch the error. The user gets a 500 crash message instead of a friendly "username taken" (409).'] }[flag];
+      return tail('500 Internal Server Error', 'bad', { error: err, query: sql }, [3], 'The unhandled error becomes a 500 response, and the message includes the database error and the SQL query. That helps attackers.', ['bad', 'Server error', err], 'The frontend shows the raw error text. A real user would see something confusing and a hacker would see a map of your database.', { k: 'bad', t: why[0], x: why[1], f: 'Frontend shows a raw database error' });
+    }
+    S.push({ at: 'server', lines: [3, 4], title: 'Backend returns the result', cat: 'Backend', text: 'No validation and no error handling. Whatever came back is passed on as success.' });
+    if (kind === 'drop') return tail('200 OK', 'ok', { ok: true }, [4], 'The database reported no error, so the server says 200 OK.', ['ok', 'Signup successful', 'The user sees success, but the users table no longer exists.'], 'Everything looks fine to the user. The damage is only visible in the database.', { k: 'bad', t: 'SQL injection: the table was deleted', x: 'The input contained a quote, a semicolon and DROP TABLE, and the database treated it as code. Everything stored in the table was destroyed while the app reported success. Prepared statements prevent this completely. (Some drivers block multiple statements by default, but injection can still read or change data, as the login example shows.)', f: 'Frontend shows a false success' });
+    return tail('200 OK', 'ok', { ok: true, insertId: 3 }, [4], 'Everything worked, so the server answers 200 OK.', ['ok', 'Signup successful', 'Welcome, ' + U], 'The frontend shows success.', { k: 'warn', t: 'It worked, but only by luck', x: U === '' || P === '' ? 'An empty value was saved. NOT NULL only blocks the special value NULL, not a blank string, so only validation can stop this. ' : 'The password was saved as plain text, and the next input could have broken or hijacked the query. Try the other inputs, or switch to the proper backend.', f: 'Frontend shows success' });
+  }
+
+  /* ---------- SIGN UP, proper ---------- */
+  if (act === 'signup') {
+    const h = hsh(P), dup = rows.find(r => r.u === U);
+    S.push({ at: 'server', lines: [2, 3, 4], title: 'Backend hashes the password', cat: 'Backend', text: `Validation passed. The password is scrambled with bcrypt before saving: ${h}. The database never sees the real password.` });
+    S.push({ at: 'db', move: ['server', 'db', 'prepared statement', 'db'], lines: [6], sql: { tpl: 'INSERT INTO users (username, password, age)\nVALUES (?, ?, ?);', params: [U, h, A] }, title: 'Backend sends a prepared statement', cat: 'Backend to database', text: 'The SQL command and the values travel separately. The ? marks are empty slots. Whatever you typed can only fill a slot, so it is data and can never become a command.', db: snap() });
+    if (dup) {
+      S.push({ at: 'server', move: ['db', 'server', 'ERROR', 'bad'], lines: [6], title: 'Database enforces UNIQUE', cat: 'Database', text: 'That username already exists, so the UNIQUE rule rejects the insert and the database reports a duplicate error.', db: snap(dup.id, 'fail', 'UNIQUE') });
+      S.push({ at: 'server', lines: [8, 9], title: 'Backend catches the error', cat: 'Backend', text: 'try/catch handles the duplicate and turns it into a friendly 409 (conflict). The raw database error stays on the server.' });
+      return tail('409 Conflict', 'bad', { error: 'Username taken' }, [9], 'Status 409 means the request conflicts with existing data.', ['warn', 'That username is taken', 'Please choose another one.'], 'The frontend shows a clear, useful message.', { k: 'good', t: 'The conflict was handled cleanly', x: 'The database rule (UNIQUE) was the last line of defence, and the backend turned its error into a safe, helpful 409 instead of a crash.', f: 'Frontend shows a friendly message' });
+    }
+    rows.push({ id: 3, u: U, pw: h, a: +A });
+    S.push({ at: 'server', move: ['db', 'server', 'OK', 'db'], lines: [6], title: 'Database inserts the row', cat: 'Database', text: 'The row is saved with the password hash, not the password.' + (/['";-]/.test(U) ? ' The username contains SQL symbols, but it was stored as plain text, exactly as typed.' : ''), db: snap(3, 'good') });
+    return tail('201 Created', 'ok', { ok: true, id: 3 }, [7], 'Status 201 means a new record was created.', ['ok', 'Account created', 'Welcome, ' + U], 'The frontend shows success.', { k: 'good', t: 'Saved correctly', x: 'Validated, hashed, saved with a prepared statement and answered with the right status.' + (/['";-]/.test(U) ? ' Even text that looks like an attack was stored as harmless data, because values travel separately from the SQL.' : ''), f: 'Frontend shows success' });
+  }
+
+  /* ---------- LOG IN, improper ---------- */
+  if (!good) {
+    const parts = [["SELECT * FROM users\nWHERE username = '", 0], [U, 1], ["'\n  AND password = '", 0], [P, 1], ["';", 0]];
+    const sql = parts.map(x => x[0]).join(''), offU = parts[0][0].length, offP = offU + U.length + parts[2][0].length;
+    S.push({ at: 'server', lines: [1, 2], sql: { parts }, title: 'Backend glues your text into an SQL string', cat: 'Backend', text: 'The username and password are pasted straight into the SQL text (the red parts are user input).' });
+    S.push({ at: 'db', move: ['server', 'db', 'raw SQL string', 'db'], lines: [3], title: 'Backend sends the string to the database', cat: 'Backend to database', text: 'The database runs the string exactly as built.', db: snap() });
+    let r = null, err = '', kind = 'norm';
+    if (isTaut(U) || isTaut(P)) { r = rows[0]; kind = 'taut'; }
+    else if (isCmt(U)) { r = rows.find(x => x.u === U.split("'")[0]); kind = 'cmt'; }
+    else if (U.includes("'") || P.includes("'")) { kind = 'err'; err = SYN + near(sql, U.includes("'") ? offU + U.indexOf("'") : offP + P.indexOf("'")); }
+    else r = rows.find(x => x.u === U && x.pw === P);
+    const D = { taut: ['The condition is always true', 'The injected OR condition is always true, so the WHERE clause matches EVERY row. The database returns all users.'], cmt: ['Part of the query became a comment', 'The -- starts an SQL comment, so everything after it, including the password check, is ignored. The database only checks the username.'], err: ['Database cannot run it', 'The database rejects the command: ' + err], norm: [r ? 'Database finds a matching row' : 'Database finds no matching row', r ? 'A row has this username and this plain-text password.' : 'No row has both this username and this password.'] }[kind];
+    S.push({ at: 'server', move: ['db', 'server', kind === 'err' ? 'ERROR' : (r ? 'row(s)' : '0 rows'), kind === 'err' ? 'bad' : 'db'], lines: [3], title: D[0], cat: 'Database', text: D[1], db: snap(kind === 'taut' ? 'all' : (r ? r.id : 0), kind === 'norm' ? (r ? 'good' : 'fail') : 'fail', kind === 'err' ? 'SQL syntax' : (kind === 'norm' ? '' : 'SQL syntax')) });
+    if (kind === 'err') {
+      S.push({ at: 'server', lines: [3], title: 'The error is not handled', cat: 'Backend', text: 'No try/catch, so the raw SQL error and the query are sent to the user.' });
+      return tail('500 Internal Server Error', 'bad', { error: err, query: sql }, [3], 'The unhandled error becomes a 500 that leaks the SQL.', ['bad', 'Server error', err], 'The frontend shows internal details to a stranger.', { k: 'bad', t: 'An apostrophe broke the login', x: 'Normal characters can break a query that is built by joining strings, and the error leaks how your database works. It is also the first sign that the endpoint is open to injection.', f: 'Frontend shows a raw database error' });
+    }
+    if (r) {
+      S.push({ at: 'server', lines: [4], title: 'Backend logs in the first row', cat: 'Backend', text: 'It only checks that at least one row came back. Then it returns the whole row, password included.' });
+      const bad = kind !== 'norm';
+      return tail('200 OK', bad ? 'bad' : 'ok', { ok: true, user: { id: r.id, username: r.u, password: r.pw } }, [4], 'Logged in. Notice the response contains the stored password too, which should never leave the server.', [bad ? 'bad' : 'ok', 'Logged in as ' + r.u, bad ? 'No valid password was needed.' : 'Welcome back.'], 'The frontend shows the user as logged in.', bad ? { k: 'bad', t: 'Login bypassed with SQL injection', x: 'The attacker never knew the password. The typed text changed the meaning of the query, so the database said yes. Admin access was gained with a single line of input. Prepared statements treat that same text as a (wrong) username and reject it.', f: 'Frontend shows a hijacked login' } : { k: 'warn', t: 'It works, but it is unsafe', x: 'The password is compared in plain text and the full row, password included, is sent back to the browser. Try the injection examples to see how this backend can be fooled.', f: 'Frontend shows the logged-in view' });
+    }
+    S.push({ at: 'server', lines: [5], title: 'Backend answers 401', cat: 'Backend', text: 'No rows, so the login is refused.' });
+    return tail('401 Unauthorized', 'bad', { ok: false }, [5], 'Status 401 means not authenticated.', ['bad', 'Invalid username or password', 'Check your details and try again.'], 'The frontend shows an error.', { k: 'warn', t: 'Correctly refused, still unsafe', x: 'The wrong login was refused, but this backend still builds SQL from raw text and stores plain passwords. It only works as long as nobody types anything clever.', f: 'Frontend shows an error' });
+  }
+
+  /* ---------- LOG IN, proper ---------- */
+  const user = rows.find(r => r.u === U), okp = user && user.pw === hsh(P), sus = isTaut(U) || isTaut(P) || isCmt(U) || U.includes("'") || P.includes("'");
+  S.push({ at: 'server', lines: [2, 3], sql: { tpl: 'SELECT id, username, password\nFROM users\nWHERE username = ?;', params: [U] }, title: 'Backend prepares the query', cat: 'Backend', text: 'The query text is fixed. The username is passed separately as data, and the password is never put in SQL at all.' });
+  S.push({ at: 'db', move: ['server', 'db', 'prepared statement', 'db'], lines: [3], title: 'Backend sends the statement and the value', cat: 'Backend to database', text: 'The database looks for a user whose username is exactly the text provided, whatever symbols it contains.', db: snap() });
+  S.push({ at: 'server', move: ['db', 'server', user ? 'row found' : '0 rows', 'db'], lines: [3, 4], title: user ? 'Database returns the user row' : 'Database finds no such username', cat: 'Database', text: user ? 'The row includes the stored hash.' : (sus ? 'The suspicious text was searched for as a literal username. No user has that name, so nothing matches.' : 'No user has this username.'), db: snap(user ? user.id : 0, 'find') });
+  S.push({ at: 'server', lines: [5], title: okp ? 'Hashes match' : (user ? 'Hashes differ' : 'No user to compare'), cat: 'Backend', text: user ? `The typed password hashes to ${hsh(P)} and the stored hash is ${user.pw}. ${okp ? 'They match.' : 'They do not match.'}` : 'Without a user there is nothing to compare, and the answer is the same generic refusal.' });
+  if (okp) return tail('200 OK', 'ok', { ok: true, user: U }, [6], 'Logged in. The response contains no password or hash.', ['ok', 'Logged in as ' + U, 'Welcome back.'], 'The frontend shows the logged-in view.', { k: 'good', t: 'Correct login, safely done', x: 'Prepared statement, hash comparison, and a response that leaks nothing.', f: 'Frontend shows the logged-in view' });
+  return tail('401 Unauthorized', 'bad', { error: 'Invalid username or password' }, [5], 'Status 401, with one generic message for both a wrong username and a wrong password.', ['bad', 'Invalid username or password', 'Check your details and try again.'], 'The frontend shows an error.', { k: 'good', t: sus ? 'The injection attempt failed' : 'Correctly refused', x: sus ? 'The text that tried to hijack the query was treated as an ordinary (wrong) username. Because values travel separately from the SQL, they can never change what the query means.' : 'The wrong login was refused with a generic message.', f: 'Frontend shows an error' });
+}
+
+/* ---------- UI ---------- */
+const CH3 = [
+  ['Normal signup', 'signup', 'maria', 'maria2026', '19'],
+  ['Name with apostrophe', 'signup', "O'Brien", 'pass4567', '21'],
+  ['Duplicate username', 'signup', 'erwin', 'newpass99', '22'],
+  ['Age is text', 'signup', 'juan', 'abc12345', 'abc'],
+  ['Name too long', 'signup', 'averyveryveryverylongusernamethatiswaytoolong', 'abc12345', '25'],
+  ['Blank username', 'signup', '', 'abc12345', '25'],
+  ['Injection: DROP TABLE', 'signup', "Robert'); DROP TABLE users;--", 'abc12345', '18'],
+  ['Normal login', 'login', 'erwin', 'pass123', ''],
+  ['Login: OR 1=1', 'login', "' OR '1'='1' --", 'x', ''],
+  ['Login: admin\'--', 'login', "admin'--", 'whatever', '']
+];
+let P3 = null, i3 = -1;
+const R3 = { run: false, tm: null, tk: null, dl: 0 };
+const last3 = () => !!P3 && i3 >= P3.steps.length - 1;
+function d3ms() { let v = parseFloat($('d3').value); if (!(v > 0)) v = 3; return Math.min(Math.max(v, 0.3), 60) * 1000; }
+function clr3() { clearTimeout(R3.tm); clearInterval(R3.tk); R3.tm = R3.tk = null; const c = $('cbar3'); c.style.transition = 'none'; c.style.width = '0'; $('cd3').innerHTML = '&nbsp;'; }
+function ui3() {
+  $('p3').disabled = !P3 || last3();
+  $('p3').textContent = R3.run ? 'Pause' : (P3 && !last3() ? 'Resume' : 'Pause');
+  $('s3').textContent = last3() ? 'Run again' : 'Start';
+}
+function sqlHtml(x) {
+  if (x.parts) return x.parts.map(([t, inj]) => inj ? `<span class="inj">${esc(t)}</span>` : esc(t)).join('');
+  return esc(x.tpl) + '\n\n<span class="cm">-- values sent separately, never as SQL:</span>\n<span class="par">' + esc(JSON.stringify(x.params)) + '</span>';
+}
+function renderDb3(v) {
+  $('pwh3').textContent = $('m3').value === 'good' ? 'password (hash)' : 'password';
+  $('rows3').innerHTML = v.gone ? '<tr class="gone"><td colspan="4">Table \'users\' no longer exists</td></tr>'
+    : v.rows.map(r => `<tr class="${v.hl === 'all' ? 'all' : r.id === v.hl ? (v.hs || 'find') : ''}"><td>${r.id}</td><td>${esc(r.u)}</td><td class="h">${esc(r.pw)}</td><td>${r.a}</td></tr>`).join('');
+  ['UNIQUE', 'VARCHAR(30)', 'INT', 'SQL syntax'].forEach((f, k) => $('cc' + k).classList.toggle('bad', v.flag === f));
+}
+function renderCode3() {
+  $('code3').innerHTML = CODE3[$('m3').value + '-' + $('a3').value].map((t, k) => `<span class="ln" data-l="${k}">${esc(t)}</span>`).join('');
+  $('ag3').hidden = $('a3').value === 'login';
+  $('bl3').hidden = $('m3').value !== 'good';
+}
+function setOn3(at) { [['b', 'browser'], ['s', 'server'], ['d', 'db']].forEach(([k, n]) => { $('n3' + k).classList.toggle('on', n === at); $('pn3' + k).classList.toggle('on', n === at); }); }
+function pk3(m) {
+  const pk = $('pk3');
+  if (!m) { pk.classList.remove('show'); return; }
+  pk.className = 'packet'; pk.style.transition = 'none'; pk.style.left = POS[m[0]]; pk.textContent = m[2];
+  void pk.offsetWidth; pk.classList.add('show'); if (m[3]) pk.classList.add(m[3]);
+  pk.style.transition = ''; pk.style.left = POS[m[1]];
+}
+function show3(n) {
+  const s = P3.steps[n];
+  setOn3(s.at); pk3(s.move || null);
+  document.querySelectorAll('#code3 .ln').forEach(el => el.classList.toggle('hit', !!s.lines && s.lines.includes(+el.dataset.l)));
+  if (s.sql) $('sql3').innerHTML = sqlHtml(s.sql);
+  if (s.res) $('res3').textContent = s.res;
+  if (s.db) renderDb3(s.db);
+  if (s.page) { const pg = $('page3'); pg.className = 'page ' + s.page[0]; pg.innerHTML = `<b>${esc(s.page[1])}</b>${esc(s.page[2])}`; }
+  $('n3t').textContent = s.title; $('n3c').textContent = `Step ${n + 1} of ${P3.steps.length} · ${s.cat}`; $('n3p').textContent = s.text;
+  $('prog3').innerHTML = P3.steps.map((_, k) => `<i class="${k < n ? 'done' : k === n ? 'cur' : ''}"></i>`).join('');
+  if (last3()) {
+    R3.run = false; clr3(); $('cd3').textContent = 'Process finished. The verdict is below.';
+    const v = P3.verdict, other = $('m3').value === 'good' ? 'improper' : 'proper';
+    $('an3').className = 'panel v-' + v.k; $('an3').hidden = false;
+    $('an3').innerHTML = `<h2>${esc(v.t)}</h2><p>${esc(v.x)}</p><button id="sw3">Run the same input on the ${other} backend</button>`;
+    $('sw3').onclick = () => { $('m3').value = $('m3').value === 'good' ? 'bad' : 'good'; start3(); };
+  }
+  ui3();
+}
+function reset3() {
+  R3.run = false; clr3(); P3 = null; i3 = -1; renderCode3();
+  renderDb3({ rows: SEED3($('m3').value === 'good'), gone: false });
+  $('pk3').className = 'packet'; setOn3('browser');
+  $('sql3').innerHTML = '<span class="empty">Nothing built yet.</span>'; $('res3').innerHTML = '<span class="empty">No response yet.</span>';
+  $('page3').className = 'page'; $('page3').textContent = 'The result will appear here.';
+  $('an3').hidden = true; $('prog3').innerHTML = '';
+  $('n3t').textContent = 'Ready'; $('n3c').textContent = 'Pick an example above, set a delay, then press Start. It runs by itself until the process ends.';
+  $('n3p').textContent = 'Saving data is not only about getting it into the table. It is about what happens when the input is odd, duplicated, too long, or hostile.';
+  ui3();
+}
+function adv3() {
+  if (!P3 || last3()) { reset3(); P3 = plan3($('a3').value, $('m3').value, $('b3').checked, $('u3').value, $('pw3').value, $('g3').value); i3 = -1; }
+  i3++; show3(i3);
+}
+function sch3() {
+  clr3(); if (!R3.run || last3()) return;
+  const d = d3ms(); R3.dl = Date.now() + d;
+  const c = $('cbar3'); void c.offsetWidth; c.style.transition = 'width ' + d + 'ms linear'; c.style.width = '100%';
+  const t = () => { $('cd3').textContent = 'Next step in ' + Math.max(0, (R3.dl - Date.now()) / 1000).toFixed(1) + ' s'; };
+  t(); R3.tk = setInterval(t, 100);
+  R3.tm = setTimeout(() => { adv3(); sch3(); }, d);
+}
+function start3() { reset3(); R3.run = true; adv3(); sch3(); }
+function pause3() {
+  if (!P3 || last3()) return;
+  R3.run = !R3.run;
+  if (R3.run) sch3(); else { clr3(); $('cd3').textContent = 'Paused. Press Resume to continue automatically.'; }
+  ui3();
+}
+function next3() {
+  if (R3.run) { R3.run = false; clr3(); }
+  adv3(); if (!last3()) $('cd3').textContent = 'Paused. Press Resume to continue automatically.';
+}
+function fill3(c) { $('a3').value = c[1]; $('u3').value = c[2]; $('pw3').value = c[3]; $('g3').value = c[4]; reset3(); }
+CH3.forEach(c => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c[0]; b.onclick = () => fill3(c); $('ch3').appendChild(b); });
+$('s3').onclick = start3; $('go3').onclick = start3; $('p3').onclick = pause3; $('x3').onclick = next3; $('r3').onclick = reset3;
+$('a3').onchange = reset3; $('m3').onchange = reset3; $('b3').onchange = reset3;
+['u3', 'pw3', 'g3'].forEach(id => $(id).addEventListener('input', () => { if (P3) reset3(); }));
+$('d3').addEventListener('input', () => { if (R3.run) sch3(); });
+fill3(CH3[0]);
+
+/* ================= Lesson 4: transactions and loading screens ================= */
+const CODE4 = {
+  notx: [
+    "app.post('/api/transfer', async (req, res) => {",
+    "  const { from, to, amount } = req.body;",
+    "  await db.query('UPDATE accounts SET balance = balance - ? WHERE name = ?', [amount, from]);",
+    "  await db.query('UPDATE accounts SET balance = balance + ? WHERE name = ?', [amount, to]);",
+    "  await db.query('INSERT INTO transfers (from_acc, to_acc, amount) VALUES (?, ?, ?)', [from, to, amount]);",
+    "  res.json({ ok: true });",
+    "});"],
+  tx: [
+    "app.post('/api/transfer', async (req, res) => {",
+    "  const { from, to, amount } = req.body;",
+    "  const conn = await db.getConnection();",
+    "  try {",
+    "    await conn.beginTransaction();",
+    "    await conn.query('UPDATE accounts SET balance = balance - ? WHERE name = ?', [amount, from]);",
+    "    await conn.query('UPDATE accounts SET balance = balance + ? WHERE name = ?', [amount, to]);",
+    "    await conn.query('INSERT INTO transfers (from_acc, to_acc, amount) VALUES (?, ?, ?)', [from, to, amount]);",
+    "    await conn.commit();",
+    "    res.json({ ok: true });",
+    "  } catch (e) {",
+    "    await conn.rollback();",
+    "    res.status(500).json({ error: 'Transfer failed, nothing was changed' });",
+    "  } finally { conn.release(); }",
+    "});"]
+};
+const TIMEOUT_PAGE = ['warn', 'Request timed out', 'We could not confirm your transfer. Check your history before trying again.'];
+
+function plan4(mode, fail, amtRaw, guard, dbl) {
+  const tx = mode === 'tx', S = [], db = { ana: 1000, ben: 500, log: [] };
+  let pend = null; const amt = Number(amtRaw);
+  const snap = (hl, hs, acid) => ({ ana: db.ana, ben: db.ben, log: db.log.slice(), pa: pend ? pend.ana : null, pb: pend ? pend.ben : null, plog: pend ? pend.log.slice() : [], open: !!pend, hl, hs, acid: acid || {} });
+  const C = tx ? { route: [0, 1], begin: [2, 3, 4], s1: [5], s2: [6], s3: [7], commit: [8], ok: [9], err: [10, 11, 12] } : { route: [0, 1], s1: [2], s2: [3], s3: [4], ok: [5], err: [] };
+  const cur = () => pend || db;
+  const lg = (t, k) => ({ t, k });
+  const sqls = ['', `UPDATE accounts SET balance = balance - ${amt} WHERE name = 'Ana';`, `UPDATE accounts SET balance = balance + ${amt} WHERE name = 'Ben';`, `INSERT INTO transfers (from_acc, to_acc, amount) VALUES ('Ana', 'Ben', ${amt});`];
+  const names = ['', 'take the money from Ana', 'give the money to Ben', 'write the transfer log'];
+
+  if (!/^\d+$/.test(String(amtRaw).trim()) || amt < 1) {
+    S.push({ at: 'browser', title: 'Frontend validation stops the request', cat: 'Frontend', text: 'The amount must be a whole number above 0. The browser says so immediately and nothing is sent. (The backend must still check it too.)', ui: { s: 'idle' }, page: ['warn', 'Enter a whole amount above 0', 'Nothing was sent.'], sn: snap() });
+    return { steps: S, verdict: { k: 'good', t: 'Caught by the frontend', x: 'Bad input never left the browser. Validation before the loading screen even starts is the cheapest kind of error handling.' } };
+  }
+
+  const resp = (pre, code, cls, b, ln, rt, ui, page, ft, ftitle) => {
+    S.push({ at: 'browser', move: ['server', 'browser', code, cls], lines: ln, res: `HTTP/1.1 ${code}\nContent-Type: application/json\n\n${JSON.stringify(b, null, 2)}`, title: pre + 'Server responds: ' + code, cat: 'Response', text: rt });
+    S.push({ at: 'browser', title: pre + ftitle, cat: 'Frontend', text: ft, ui, page });
+  };
+
+  const run = (pre, failure) => {
+    S.push({ at: 'server', move: ['browser', 'server', 'POST /api/transfer', ''], title: pre + 'Request travels to the API', cat: 'Network', text: `The browser sends { from: "Ana", to: "Ben", amount: ${amt} } to the backend.`, ui: { s: 'load' } });
+    if (tx) {
+      pend = { ana: db.ana, ben: db.ben, log: [] };
+      S.push({ at: 'db', move: ['server', 'db', 'BEGIN', 'db'], lines: C.begin, title: pre + 'Backend opens a transaction', cat: 'Backend to database', text: 'BEGIN starts a transaction. Everything done inside it stays private and can still be undone until COMMIT.', lg: lg('BEGIN;', 'tx'), sn: snap(0, '', { I: 'ok' }) });
+    } else S.push({ at: 'server', lines: C.route, title: pre + 'Backend reads the request', cat: 'Backend', text: 'There is no transaction here, so every statement will be saved the instant it runs.' });
+
+    const stmt = n => {
+      let err = '';
+      if (n === 1 && amt > cur().ana) err = 'CHECK failed: balance cannot go below 0 (insufficient funds)';
+      if (n === 2 && failure === 'fail2') err = "Account 'Ben' is closed (trigger error)";
+      if (n === 3 && failure === 'fail3') err = "Disk full: cannot write to table 'transfers'";
+      const mv = ['server', 'db', n < 3 ? 'UPDATE' : 'INSERT', 'db'], ln = C['s' + n];
+      if (err) {
+        S.push({ at: 'db', move: mv, lines: ln, title: pre + `Statement ${n} fails`, cat: 'Database', text: `The database refuses to ${names[n]}: ${err}.`, lg: lg(sqls[n] + '   -- ERROR: ' + err, 'err'), sn: snap(n === 1 ? 1 : n === 2 ? 2 : 0, 'fail') });
+        return err;
+      }
+      if (n === 1) cur().ana -= amt; else if (n === 2) cur().ben += amt; else cur().log.push({ f: 'Ana', t: 'Ben', a: amt });
+      S.push({ at: 'db', move: mv, lines: ln, title: pre + `Statement ${n}: ${names[n]}`, cat: 'Database', text: tx ? 'Done inside the transaction, so it is only pending. Other users still see the old numbers until COMMIT.' : 'With no transaction this is saved immediately and cannot be undone.', lg: lg(sqls[n] + (tx ? '   -- pending' : '   -- saved now'), 'ok'), sn: snap(n === 1 ? 1 : n === 2 ? 2 : 0, 'good', tx ? { I: 'ok' } : {}), ui: n === 3 && failure === 'slow' ? { s: 'slow' } : undefined });
+      return '';
+    };
+
+    let e = stmt(1), n = 1;
+    if (!e && failure === 'crash') {
+      S.push({ at: 'server', title: pre + 'The server crashes', cat: 'Backend', text: 'The backend process dies right now (out of memory, power cut, or a restart during a deploy). Statements 2 and 3 will never run.', sn: snap(0, '', tx ? {} : { A: 'bad' }) });
+      if (tx) {
+        pend = null;
+        S.push({ at: 'db', title: pre + 'Database rolls back by itself', cat: 'Database', text: 'The connection dropped before COMMIT, so the database throws the open transaction away automatically. No half-done work survives.', lg: lg('-- connection lost: automatic ROLLBACK', 'tx'), sn: snap(0, '', { A: 'ok', C: 'ok' }) });
+      } else S.push({ at: 'db', title: pre + 'Ana was already charged', cat: 'Database', text: 'Statement 1 was saved the moment it ran and nothing can undo it. Ana is poorer, Ben received nothing, and the money has vanished.', sn: snap(1, 'fail', { A: 'bad', C: 'bad' }) });
+      S.push({ at: 'browser', title: pre + 'The loading screen never ends', cat: 'Frontend', text: 'No response will ever arrive. A good loading screen has a timeout: after a while it stops spinning and tells the user honestly that the result is unknown.', ui: { s: 'timeout' }, page: TIMEOUT_PAGE });
+      return 'crash';
+    }
+    if (!e) { e = stmt(2); n = 2; }
+    if (!e) { e = stmt(3); n = 3; }
+    if (e) {
+      const alone = n === 1;
+      let acid = {};
+      if (tx) { pend = null; acid = { A: 'ok', C: 'ok' }; } else if (!alone) acid = { A: 'bad', C: 'bad' };
+      S.push({ at: 'server', move: ['db', 'server', 'ERROR', 'bad'], lines: tx ? C.err : C['s' + n], title: pre + (tx ? 'Backend catches the error and rolls back' : 'The error is not handled'), cat: 'Backend',
+        text: tx ? 'catch runs ROLLBACK, which throws away everything done inside the transaction. Balances are exactly as before and the total is still 1500.' : (alone ? 'There is no try/catch, so the error becomes a 500. Nothing had been saved yet, so nothing is damaged. That is just luck.' : 'There is no try/catch and no rollback. The earlier statements are ALREADY saved and cannot be undone.'),
+        lg: tx ? lg('ROLLBACK;', 'tx') : undefined, sn: snap(0, '', acid) });
+      resp(pre, '500 Internal Server Error', 'bad', { error: tx ? 'Transfer failed, nothing was changed' : e }, tx ? C.err : C['s' + n], tx ? 'The error is turned into a safe message. Nothing leaks.' : 'The raw database error is sent to the browser.', { s: 'err' }, ['bad', 'Transfer failed', tx ? 'Nothing was changed. Please try again.' : e], 'The loading screen ends and the user sees an error.', 'Loading ends with an error');
+      return 'fail' + n;
+    }
+    if (failure === 'slow') S.push({ at: 'browser', title: pre + 'The user gives up waiting', cat: 'Frontend', text: 'The frontend has a timeout. The database was slow, the loading screen said "Still working…", and now it gives up. But the server is still finishing the job.', ui: { s: 'timeout' }, page: TIMEOUT_PAGE });
+    if (tx) {
+      db.ana = pend.ana; db.ben = pend.ben; db.log = db.log.concat(pend.log); pend = null;
+      S.push({ at: 'db', move: ['server', 'db', 'COMMIT', 'db'], lines: C.commit, title: pre + 'COMMIT makes it permanent', cat: 'Backend to database', text: 'All three statements succeeded, so COMMIT saves them together. Only now do other users see the new balances, and a crash can no longer undo them (durability).', lg: lg('COMMIT;', 'tx'), sn: snap(0, '', { A: 'ok', C: 'ok', I: 'ok', D: 'ok' }) });
+    }
+    if (failure === 'slow') {
+      resp(pre, '200 OK', 'ok', { ok: true }, C.ok, 'The server finishes and answers, but the browser has already stopped listening.', undefined, undefined, 'The screen still says "timed out", yet the transfer happened. Nobody told the user.', 'The screen still shows the timeout');
+      return 'slow';
+    }
+    resp(pre, '200 OK', 'ok', { ok: true }, C.ok, 'Everything succeeded.', { s: 'ok' }, ['ok', 'Transfer complete', `Ana sent ₱${amt} to Ben.`], 'The loading screen disappears and the success message appears.', 'Loading ends with success');
+    return 'ok';
+  };
+
+  S.push({ at: 'browser', title: 'Frontend: Submit is pressed', cat: 'Frontend', ui: { s: 'load' }, sn: snap(),
+    text: guard ? 'The moment you click, the loading screen appears and the Submit button is disabled. A second click cannot send a second request.' + (dbl ? ' Your second click is ignored.' : '')
+      : 'There is no loading guard: the button stays clickable and nothing on screen says that work is in progress.' + (dbl ? ' You click again, because nothing seems to happen.' : '') });
+  const r1 = run('', fail);
+  let r2 = null;
+  if (dbl && !guard && r1 !== 'crash') r2 = run('2nd click: ', 'none');
+
+  const V = {
+    ok: tx ? ['good', 'All or nothing, done right', 'BEGIN, three statements, COMMIT. Everything was saved together and the total is still 1500.'] : ['warn', 'It worked, but nothing protected it', 'All three statements succeeded this time. But each was saved on its own, so a failure in the middle would have left a mess. Try "Statement 2 fails" with no transaction.'],
+    fail1: tx ? ['good', 'Refused safely', 'The balance rule stopped the transfer and ROLLBACK left everything unchanged.'] : ['warn', 'Safe only because the first statement failed', 'Nothing had been saved yet, so there was nothing to undo. If the failure had come at statement 2 or 3, money would have been lost.'],
+    fail2: tx ? ['good', 'Rollback saved the day', 'Statement 1 had taken money from Ana, but statement 2 failed. ROLLBACK undid statement 1, so no money vanished and the total is still 1500.'] : ['bad', 'Money vanished', 'Statement 1 was already saved when statement 2 failed. Ana lost money and Ben received nothing, so the bank total dropped. Without a transaction there is no way to undo the first step.'],
+    fail3: tx ? ['good', 'Nothing half-saved', 'The log insert failed, so ROLLBACK also undid both balance changes. Records and balances still agree.'] : ['bad', 'Money moved but there is no record', 'The balances changed but the transfer log is missing. The books no longer match, which is a consistency failure.'],
+    crash: tx ? ['good', 'The database cleaned up after the crash', 'The connection dropped before COMMIT, so the database rolled the transaction back by itself. The user sees a timeout, and no money is lost.'] : ['bad', 'A crash left a half-finished transfer', 'Ana was charged and Ben was never paid. The user only sees a timeout, so nobody knows money disappeared.'],
+    slow: ['warn', 'It worked, but the user was told it timed out', 'The server finished after the frontend gave up. The user sees an error, may press Submit again, and pay twice. Fixes: a clear loading state, an honest timeout message, and an idempotency key so a repeated request is ignored.']
+  };
+  let [k, t, x] = V[r1];
+  if (dbl && guard) x += ' The double click was harmless: the loading guard disabled the button after the first click.';
+  if (r2) {
+    x += ' Because there was no loading guard, the double click sent a second request. ' + (r2 === 'ok' ? 'That one also succeeded.' : 'That one failed, so the page ends on an error message.');
+    if (r1 === 'ok' && r2 === 'ok') { k = 'bad'; t = 'The double click paid twice'; x = `Two requests, two transfers: Ana paid ${2 * amt} instead of ${amt}. ${tx ? 'Each transfer was atomic, but atomic does not mean unique. ' : ''}Fix it on both sides: the loading guard stops the second click, and the backend treats a repeated request id as the same transfer (idempotency).`; }
+    else if (r1 === 'ok') { k = 'warn'; t = 'Confusing result for the user'; x = 'The first transfer succeeded, then the second request failed, so the page ends on an error although the money moved once. A loading guard would have prevented the second request.'; }
+  }
+  return { steps: S, verdict: { k, t, x } };
+}
+
+/* ---------- UI ---------- */
+const CH4 = [
+  ['Normal transfer', 'tx', 'none', 500, true, false],
+  ['No transaction: statement 2 fails', 'notx', 'fail2', 500, true, false],
+  ['Same failure with a transaction', 'tx', 'fail2', 500, true, false],
+  ['No transaction: log insert fails', 'notx', 'fail3', 500, true, false],
+  ['Server crash, no transaction', 'notx', 'crash', 500, true, false],
+  ['Server crash, with transaction', 'tx', 'crash', 500, true, false],
+  ['Insufficient funds', 'tx', 'none', 5000, true, false],
+  ['Slow server: timeout', 'tx', 'slow', 500, true, false],
+  ['Double click, no loading guard', 'tx', 'none', 500, false, true],
+  ['Double click, with loading guard', 'tx', 'none', 500, true, true]
+];
+let P4 = null, i4 = -1, ui4 = { s: 'idle' };
+const R4 = { run: false, tm: null, tk: null, dl: 0 };
+const last4 = () => !!P4 && i4 >= P4.steps.length - 1;
+function d4ms() { let v = parseFloat($('d4').value); if (!(v > 0)) v = 3; return Math.min(Math.max(v, 0.3), 60) * 1000; }
+function clr4() { clearTimeout(R4.tm); clearInterval(R4.tk); R4.tm = R4.tk = null; const c = $('cbar4'); c.style.transition = 'none'; c.style.width = '0'; $('cd4').innerHTML = '&nbsp;'; }
+function ui4f() {
+  $('p4').disabled = !P4 || last4();
+  $('p4').textContent = R4.run ? 'Pause' : (P4 && !last4() ? 'Resume' : 'Pause');
+  $('s4').textContent = last4() ? 'Run again' : 'Start';
+}
+function renderUi4(u) {
+  const g = $('g4').checked, L = u.s === 'load' || u.s === 'slow';
+  $('ld4').hidden = !L;
+  $('ldm4').textContent = u.s === 'slow' ? 'Still working… this is taking longer than usual. Please do not close this page.' : 'Processing your transfer…';
+  $('btn4').disabled = L && g; $('spin4').hidden = !L;
+  $('bt4').textContent = L && g ? 'Processing…' : 'Transfer ₱' + ($('a4').value || '');
+  $('hint4').hidden = !(L && !g);
+}
+function renderDb4(v) {
+  const row = (id, n, b, p) => `<tr class="${v.hl === id ? (v.hs || 'find') : ''}"><td>${id}</td><td>${n}</td><td>${b}${p !== null && p !== b ? ` <span class="pend">→ ${p}</span>` : ''}</td></tr>`;
+  $('acc4').innerHTML = row(1, 'Ana', v.ana, v.pa) + row(2, 'Ben', v.ben, v.pb);
+  const tot = v.ana + v.ben;
+  $('tot4').className = 'tot ' + (tot === 1500 ? 'ok' : 'bad');
+  $('tot4').textContent = tot === 1500 ? 'Total money in the bank: 1500 ✓' : `Total money in the bank: ${tot} ✗ (it should be 1500)`;
+  $('log4t').innerHTML = v.log.map((l, j) => `<tr><td>${j + 1}</td><td>${l.f} → ${l.t}</td><td>${l.a}</td></tr>`).join('') + v.plog.map((l, j) => `<tr class="pendrow"><td>${v.log.length + j + 1}</td><td>${l.f} → ${l.t} (pending)</td><td>${l.a}</td></tr>`).join('') || '<tr><td colspan="3" class="h">no transfers yet</td></tr>';
+  $('open4').hidden = !v.open;
+  ['A', 'C', 'I', 'D'].forEach(a => { const c = $('c' + a); c.classList.toggle('ok', v.acid[a] === 'ok'); c.classList.toggle('bad', v.acid[a] === 'bad'); });
+}
+function setOn4(at) { [['b', 'browser'], ['s', 'server'], ['d', 'db']].forEach(([k, n]) => { $('n4' + k).classList.toggle('on', n === at); $('pn4' + k).classList.toggle('on', n === at); }); }
+function pk4f(m) {
+  const pk = $('pk4');
+  if (!m) { pk.classList.remove('show'); return; }
+  pk.className = 'packet'; pk.style.transition = 'none'; pk.style.left = POS[m[0]]; pk.textContent = m[2];
+  void pk.offsetWidth; pk.classList.add('show'); if (m[3]) pk.classList.add(m[3]);
+  pk.style.transition = ''; pk.style.left = POS[m[1]];
+}
+function show4(n) {
+  const s = P4.steps[n];
+  setOn4(s.at); pk4f(s.move || null);
+  document.querySelectorAll('#code4 .ln').forEach(el => el.classList.toggle('hit', !!s.lines && s.lines.includes(+el.dataset.l)));
+  if (s.res) $('res4').textContent = s.res;
+  if (s.sn) renderDb4(s.sn);
+  if (s.ui) ui4 = s.ui;
+  renderUi4(ui4);
+  if (s.page) { const pg = $('page4'); pg.className = 'page ' + s.page[0]; pg.innerHTML = `<b>${esc(s.page[1])}</b>${esc(s.page[2])}`; }
+  $('sql4').innerHTML = P4.steps.slice(0, n + 1).filter(q => q.lg).map(q => `<span class="lg ${q.lg.k}">${esc(q.lg.t)}</span>`).join('') || '<span class="empty">Nothing yet.</span>';
+  $('n4t').textContent = s.title; $('n4c').textContent = `Step ${n + 1} of ${P4.steps.length} · ${s.cat}`; $('n4p').textContent = s.text;
+  $('prog4').innerHTML = P4.steps.map((_, j) => `<i class="${j < n ? 'done' : j === n ? 'cur' : ''}"></i>`).join('');
+  if (last4()) {
+    R4.run = false; clr4(); $('cd4').textContent = 'Process finished. The verdict is below.';
+    const v = P4.verdict; $('an4').className = 'panel v-' + v.k; $('an4').hidden = false;
+    $('an4').innerHTML = `<h2>${esc(v.t)}</h2><p>${esc(v.x)}</p>`;
+  }
+  ui4f();
+}
+function reset4() {
+  R4.run = false; clr4(); P4 = null; i4 = -1; ui4 = { s: 'idle' };
+  $('code4').innerHTML = CODE4[$('m4').value].map((t, j) => `<span class="ln" data-l="${j}">${esc(t)}</span>`).join('');
+  renderDb4({ ana: 1000, ben: 500, log: [], pa: null, pb: null, plog: [], open: false, hl: 0, acid: {} });
+  renderUi4(ui4); setOn4('browser'); $('pk4').className = 'packet';
+  $('sql4').innerHTML = '<span class="empty">Nothing yet.</span>'; $('res4').innerHTML = '<span class="empty">No response yet.</span>';
+  $('page4').className = 'page'; $('page4').textContent = 'The result will appear here.';
+  $('an4').hidden = true; $('prog4').innerHTML = '';
+  $('n4t').textContent = 'Ready'; $('n4c').textContent = 'Pick an example above, set a delay, then press Start. It runs by itself until the process ends.';
+  $('n4p').textContent = 'Ana has 1000 and Ben has 500, so the bank holds 1500 in total. A correct transfer never changes that total.';
+  ui4f();
+}
+function adv4() {
+  if (!P4 || last4()) { reset4(); P4 = plan4($('m4').value, $('f4').value, $('a4').value, $('g4').checked, $('dbl4').checked); i4 = -1; }
+  i4++; show4(i4);
+}
+function sch4() {
+  clr4(); if (!R4.run || last4()) return;
+  const d = d4ms(); R4.dl = Date.now() + d;
+  const c = $('cbar4'); void c.offsetWidth; c.style.transition = 'width ' + d + 'ms linear'; c.style.width = '100%';
+  const t = () => { $('cd4').textContent = 'Next step in ' + Math.max(0, (R4.dl - Date.now()) / 1000).toFixed(1) + ' s'; };
+  t(); R4.tk = setInterval(t, 100);
+  R4.tm = setTimeout(() => { adv4(); sch4(); }, d);
+}
+function start4() { reset4(); R4.run = true; adv4(); sch4(); }
+function pause4() {
+  if (!P4 || last4()) return;
+  R4.run = !R4.run;
+  if (R4.run) sch4(); else { clr4(); $('cd4').textContent = 'Paused. Press Resume to continue automatically.'; }
+  ui4f();
+}
+function next4() {
+  if (R4.run) { R4.run = false; clr4(); }
+  adv4(); if (!last4()) $('cd4').textContent = 'Paused. Press Resume to continue automatically.';
+}
+CH4.forEach(c => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = c[0]; b.onclick = () => { $('m4').value = c[1]; $('f4').value = c[2]; $('a4').value = c[3]; $('g4').checked = c[4]; $('dbl4').checked = c[5]; reset4(); }; $('ch4').appendChild(b); });
+$('s4').onclick = start4; $('btn4').onclick = start4; $('p4').onclick = pause4; $('x4').onclick = next4; $('r4').onclick = reset4;
+['m4', 'f4', 'g4', 'dbl4'].forEach(id => { $(id).onchange = reset4; });
+$('a4').addEventListener('input', () => { if (P4) reset4(); else renderUi4(ui4); });
+$('d4').addEventListener('input', () => { if (R4.run) sch4(); });
+reset4();
+
+/* ================= Lesson 5: number systems and IPv4 ================= */
+const HX = '0123456789ABCDEF';
+const DEF5 = { bd: '11010110', db: '214', dh: '2748', hd: '1F4', bh: '1011011110', hb: '3E9', cl: '172.16.5.9', sn: '192.168.10.77' };
+const LAB5 = { bd: 'Binary number', db: 'Decimal number (0 to 65535)', dh: 'Decimal number', hd: 'Hex number', bh: 'Binary number', hb: 'Hex number', cl: 'IPv4 address', sn: 'IPv4 address' };
+const EX5 = { bd: ['10101010', '11111111', '1100100'], db: ['170', '255', '1000'], dh: ['255', '2748', '65535'], hd: ['FF', '1F4', 'ABC'], bh: ['11111111', '1011011110', '101010111100'], hb: ['FF', '3E9', 'ABC'],
+  cl: ['10.1.2.3', '172.16.5.9', '192.168.1.1', '224.0.0.5', '127.0.0.1'], sn: [['192.168.10.77', 26], ['172.16.35.200', 20], ['10.20.30.40', 12], ['200.10.5.130', 28]] };
+
+const bxs = (bits, o = {}) => [...bits].map((b, k) => `<span class="bx ${o.cls ? o.cls(k, b) : ''}">${o.lab ? `<i>${o.lab[k]}</i>` : ''}<b>${b}</b></span>`).join('');
+const nib = n => n.toString(2).padStart(4, '0');
+const parseIp = s => { const m = String(s).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/); if (!m) return null; const o = m.slice(1).map(Number); return o.some(x => x > 255) ? null : o; };
+const ip2i = o => (((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]) >>> 0;
+const i2ip = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+const maskI = p => p === 0 ? 0 : ((0xFFFFFFFF << (32 - p)) >>> 0);
+const bin32 = n => n.toString(2).padStart(32, '0');
+const clsOf = f => f < 128 ? 'A' : f < 192 ? 'B' : f < 224 ? 'C' : f < 240 ? 'D' : 'E';
+function brow(label, n, o = {}) {
+  const b = bin32(n);
+  const octs = [0, 1, 2, 3].map(q => `<span class="oct">${bxs(b.slice(q * 8, q * 8 + 8), { cls: (k, c) => { const idx = q * 8 + k; let s = o.mode === 'net' ? (idx < o.p ? 'net' : 'host') : o.mode === 'on' ? (c === '1' ? 'on' : 'off') : ''; if (o.hl && idx < o.hl) s += ' hl'; return s; } })}</span>`).join('');
+  return `<div class="brow"><span class="bl">${label}</span>${octs}<span class="decv">${o.dec ?? i2ip(n)}</span></div>`;
+}
+const decimalRows = (n, base) => { const rows = []; let v = n; if (v === 0) rows.push({ a: 0, q: 0, r: 0 }); while (v > 0) { rows.push({ a: v, q: Math.floor(v / base), r: v % base }); v = Math.floor(v / base); } return rows; };
+
+function b_bd(inp) {
+  const b = inp.replace(/\s+/g, '');
+  if (!/^[01]+$/.test(b) || b.length > 32) return { err: 'Type a binary number: only 0 and 1, up to 32 digits.' };
+  const n = b.length, w = [...b].map((_, k) => Math.pow(2, n - 1 - k)); let dec = 0;
+  [...b].forEach((c, k) => { if (c === '1') dec += w[k]; });
+  const ones = w.filter((_, k) => b[k] === '1');
+  return { val: String(dec), ans: `${b} (binary) = ${dec} (decimal)`, steps: [
+    { t: 'Write the place values', x: 'Each position is worth double the one to its right: 1, 2, 4, 8, 16, 32, 64, 128 and so on, counting from the right. The weight is written above each bit.', h: `<div>${bxs(b, { lab: w })}</div>` },
+    { t: 'Keep the weights where the bit is 1', x: 'A 1 means "count this weight". A 0 means "ignore it".', h: `<div>${bxs(b, { lab: w, cls: (k, c) => c === '1' ? 'on' : 'off' })}</div>`, rep: true },
+    { t: 'Add them up', x: ones.length ? `${ones.join(' + ')} = ${dec}` : 'There are no 1s, so the value is 0.', h: `<div class="eq">${ones.length ? ones.join(' + ') : '0'} = <b>${dec}</b></div>` }] };
+}
+function b_div(inp, base, max, digs, name) {
+  const s = inp.trim();
+  if (!/^\d+$/.test(s) || +s > max) return { err: `Type a whole number from 0 to ${max}.` };
+  const n = +s, rows = decimalRows(n, base), out = rows.map(r => digs[r.r]).reverse().join('');
+  const tbl = k => `<table class="wk"><thead><tr><th>Division</th><th>Quotient</th><th>Remainder${base === 16 ? ' (digit)' : ''}</th></tr></thead><tbody>${rows.slice(0, k + 1).map((r, j) => `<tr class="${j === k ? 'cur' : ''}"><td>${r.a} ÷ ${base}</td><td>${r.q}</td><td><b>${r.r}${base === 16 && r.r > 9 ? ' = ' + digs[r.r] : ''}</b></td></tr>`).join('')}</tbody></table>`;
+  const S = rows.map((r, k) => ({ t: `Divide ${r.a} by ${base}`, x: `${r.a} ÷ ${base} = ${r.q} with remainder ${r.r}${base === 16 && r.r > 9 ? ' (written as ' + digs[r.r] + ')' : ''}. ${k === rows.length - 1 ? 'The quotient is 0, so we stop.' : 'Keep the quotient and divide again.'}`, h: tbl(k), rep: k > 0 }));
+  const shown = base === 2 ? out.padStart(Math.ceil(out.length / 4) * 4, '0') : out;
+  S.push({ t: 'Read the remainders from bottom to top', x: 'The last remainder becomes the leftmost digit. Reading upward gives the answer.', h: `<div class="eq">remainders upward → <b>${out}</b></div>${base === 2 ? `<div>${bxs(shown, { cls: (k, c) => c === '1' ? 'on' : 'off' })}</div><p class="small">Leading zeros are added only to fill complete groups of 4.</p>` : ''}` });
+  return { val: out, ans: `${n} (decimal) = ${base === 2 ? out : '0x' + out} (${name})`, steps: S };
+}
+function b_hd(inp) {
+  const h = inp.trim().replace(/^0x/i, '').toUpperCase();
+  if (!/^[0-9A-F]{1,8}$/.test(h)) return { err: 'Type a hex number: digits 0 to 9 and letters A to F, up to 8 digits.' };
+  const n = h.length, d = [...h].map(c => HX.indexOf(c)), w = d.map((_, k) => Math.pow(16, n - 1 - k)), pr = d.map((v, k) => v * w[k]), sum = pr.reduce((a, c) => a + c, 0);
+  return { val: String(sum), ans: `0x${h} (hex) = ${sum} (decimal)`, steps: [
+    { t: 'Write the place values', x: 'Each position is worth 16 times the one to its right: 1, 16, 256, 4096 and so on.', h: `<div>${bxs(h, { lab: w })}</div>` },
+    { t: 'Turn each digit into a number and multiply by its weight', x: 'A is 10, B is 11, C is 12, D is 13, E is 14 and F is 15. Multiply each value by its weight.', h: `<table class="wk"><thead><tr><th>Digit</th><th>Value</th><th>× Weight</th><th>= Product</th></tr></thead><tbody>${[...h].map((c, k) => `<tr><td><b>${c}</b></td><td>${d[k]}</td><td>${w[k]}</td><td>${pr[k]}</td></tr>`).join('')}</tbody></table>` },
+    { t: 'Add the products', x: `${pr.join(' + ')} = ${sum}`, h: `<div class="eq">${pr.join(' + ')} = <b>${sum}</b></div>` }] };
+}
+function b_bh(inp) {
+  const b = inp.replace(/\s+/g, '');
+  if (!/^[01]+$/.test(b) || b.length > 32) return { err: 'Type a binary number: only 0 and 1, up to 32 digits.' };
+  const pad = (4 - b.length % 4) % 4, p = '0'.repeat(pad) + b, g = p.match(/.{4}/g), v = g.map(x => parseInt(x, 2)), hex = v.map(x => HX[x]).join('');
+  return { val: hex, ans: `${b} (binary) = 0x${hex} (hex)`, steps: [
+    { t: 'Pad the left side to a multiple of 4', x: pad ? `The number has ${b.length} bits, so ${pad} zero${pad > 1 ? 's are' : ' is'} added on the left (shown dashed). Padding on the left does not change the value.` : 'The length is already a multiple of 4, so no padding is needed.', h: `<div>${bxs(p, { cls: k => k < pad ? 'pad' : '' })}</div>` },
+    { t: 'Split into groups of 4 bits (nibbles)', x: 'One hex digit is exactly 4 bits, so group from the right in fours.', h: `<div>${g.map(x => `<span class="oct">${bxs(x)}</span>`).join('')}</div>`, rep: true },
+    { t: 'Convert each group', x: 'Add the weights 8, 4, 2, 1 where the bit is 1, then write the number as a hex digit.', h: `<table class="wk"><thead><tr><th>Group</th><th>8 4 2 1</th><th>Decimal</th><th>Hex</th></tr></thead><tbody>${g.map((x, k) => `<tr><td>${bxs(x, { cls: (j, c) => c === '1' ? 'on' : 'off' })}</td><td>${[8, 4, 2, 1].filter((_, j) => x[j] === '1').join(' + ') || '0'}</td><td>${v[k]}</td><td><b>${HX[v[k]]}</b></td></tr>`).join('')}</tbody></table>` },
+    { t: 'Join the hex digits', x: `The digits in order are ${hex}.`, h: `<div class="eq">0x<b>${hex}</b></div>` }] };
+}
+function b_hb(inp) {
+  const h = inp.trim().replace(/^0x/i, '').toUpperCase();
+  if (!/^[0-9A-F]{1,8}$/.test(h)) return { err: 'Type a hex number: digits 0 to 9 and letters A to F, up to 8 digits.' };
+  const d = [...h].map(c => HX.indexOf(c)), g = d.map(nib), all = g.join(''), bin = all.replace(/^0+(?=.)/, '');
+  return { val: bin, ans: `0x${h} (hex) = ${bin} (binary)`, steps: [
+    { t: 'Write each hex digit', x: 'Every hex digit turns into exactly 4 bits, so each digit can be converted on its own.', h: `<div>${bxs(h)}</div>` },
+    { t: 'Turn each digit into a decimal value', x: 'A is 10, B is 11, C is 12, D is 13, E is 14 and F is 15.', h: `<table class="wk"><thead><tr><th>Hex digit</th><th>Decimal</th></tr></thead><tbody>${[...h].map((c, k) => `<tr><td><b>${c}</b></td><td>${d[k]}</td></tr>`).join('')}</tbody></table>` },
+    { t: 'Turn each value into 4 bits', x: 'Use the weights 8, 4, 2, 1: write 1 where the weight fits into the value, otherwise 0.', h: `<table class="wk"><thead><tr><th>Hex digit</th><th>Decimal</th><th>Binary (8 4 2 1)</th></tr></thead><tbody>${[...h].map((c, k) => `<tr><td><b>${c}</b></td><td>${d[k]}</td><td>${bxs(g[k], { cls: (j, x) => x === '1' ? 'on' : 'off' })}</td></tr>`).join('')}</tbody></table>` },
+    { t: 'Join the groups', x: all === bin ? 'Put the groups side by side.' : 'Put the groups side by side, then drop the leading zeros on the left.', h: `<div class="eq">${all}${all === bin ? '' : ' → <b>' + bin + '</b>'}</div>` }] };
+}
+function b_cl(inp) {
+  const o = parseIp(inp);
+  if (!o) return { err: 'Type an IPv4 address like 172.16.5.9 (four numbers from 0 to 255).' };
+  const n = ip2i(o), f = o[0], cls = clsOf(f), lead = { A: 1, B: 2, C: 3, D: 4, E: 4 }[cls], p0 = { A: 8, B: 16, C: 24 }[cls] || 0;
+  const pat = [['A', '0', '1 to 126'], ['B', '10', '128 to 191'], ['C', '110', '192 to 223'], ['D', '1110', '224 to 239'], ['E', '1111', '240 to 255']];
+  const special = f === 127 ? 'Loopback: it points to this computer itself, so it is not a normal host address.' : f === 0 ? '0.x.x.x means "this network" and is not used for hosts.' : (f === 10 || (f === 172 && o[1] >= 16 && o[1] <= 31) || (f === 192 && o[1] === 168)) ? 'Private address: used inside homes and companies, not routed on the public internet.' : (f === 169 && o[1] === 254) ? 'APIPA: a computer gives itself this address when it cannot reach a DHCP server.' : cls === 'D' ? 'Multicast: one sender, many receivers (for example routing protocols).' : cls === 'E' ? 'Reserved for experiments. Not used for normal hosts.' : 'Public address: routable on the internet.';
+  const S = [
+    { t: 'Convert the address to binary', x: 'Each of the four numbers (octets) becomes 8 bits. Class depends only on the first bits of the first octet.', h: brow('IP address', n, { dec: inp.trim() }) },
+    { t: `Read the first bits: it is Class ${cls}`, x: `The first octet starts with ${{ A: '0', B: '10', C: '110', D: '1110', E: '1111' }[cls]}, which matches Class ${cls}.`, h: brow('IP address', n, { hl: lead, dec: inp.trim() }) + `<table class="wk"><thead><tr><th>Class</th><th>Starts with</th><th>First octet</th></tr></thead><tbody>${pat.map(r => `<tr class="${r[0] === cls ? 'cur' : ''}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`, rep: true }];
+  if (!p0) {
+    S.push({ t: 'No network and host split', x: cls === 'D' ? 'Class D is for multicast groups, so it has no default mask and no hosts.' : 'Class E is reserved, so it has no default mask and no hosts.', h: `<p>${special}</p>` });
+    return { val: cls, ans: `${inp.trim()} is Class ${cls}. ${special}`, steps: S };
+  }
+  const m = maskI(p0), net = (n & m) >>> 0, bc = (net | (~m >>> 0)) >>> 0, hb = 32 - p0, hosts = Math.pow(2, hb) - 2;
+  S.push({ t: 'Default mask: network bits and host bits', x: `Class ${cls} uses the first ${p0} bits for the network (teal) and the remaining ${hb} bits for hosts (amber). The default mask is ${i2ip(m)} (/${p0}).`, h: brow('IP address', n, { mode: 'net', p: p0, dec: inp.trim() }) + brow('Default mask', m, { mode: 'on' }) });
+  S.push({ t: 'Network address, broadcast and hosts', x: `Set all host bits to 0 for the network address, and to 1 for the broadcast address. Usable hosts = 2^${hb} − 2 = ${hosts.toLocaleString()}.`, h: brow('Network', net, { mode: 'net', p: p0 }) + brow('Broadcast', bc, { mode: 'net', p: p0 }) + `<table class="wk"><tbody><tr><td>First usable host</td><td><b>${i2ip(net + 1)}</b></td></tr><tr><td>Last usable host</td><td><b>${i2ip(bc - 1)}</b></td></tr><tr><td>Usable hosts</td><td><b>${hosts.toLocaleString()}</b> (2^${hb} − 2)</td></tr></tbody></table>` });
+  S.push({ t: 'Check for special ranges', x: special, h: `<p><b>${special}</b></p>` });
+  return { val: cls, ans: `Class ${cls} · default mask ${i2ip(m)} (/${p0}) · network ${i2ip(net)} · broadcast ${i2ip(bc)} · ${hosts.toLocaleString()} usable hosts`, steps: S };
+}
+function b_sn(inp, pin) {
+  const o = parseIp(inp), p = parseInt(pin, 10);
+  if (!o) return { err: 'Type an IPv4 address like 192.168.10.77 (four numbers from 0 to 255).' };
+  if (!(p >= 1 && p <= 32)) return { err: 'Type the prefix length from 1 to 32 (for example 26 for /26).' };
+  const n = ip2i(o), m = maskI(p), net = (n & m) >>> 0, bc = (net | (~m >>> 0)) >>> 0, hb = 32 - p, total = Math.pow(2, hb);
+  const hosts = hb >= 2 ? total - 2 : (hb === 1 ? 2 : 1), first = hb >= 2 ? net + 1 : net, lastH = hb >= 2 ? bc - 1 : bc;
+  const f = o[0], p0 = f < 128 ? 8 : f < 192 ? 16 : f < 224 ? 24 : 0, wild = (~m) >>> 0, ip = inp.trim();
+  const oi = Math.floor(p / 8), bits = p % 8, block = bits ? Math.pow(2, 8 - bits) : 0;
+  const S = [
+    { t: 'Write the IP address and the mask in binary', x: `A /${p} mask is ${p} ones followed by ${hb} zeros. The ones (teal) mark the network part, the zeros (amber) mark the host part.`, h: brow('IP address', n, { mode: 'net', p, dec: ip }) + brow('Subnet mask', m, { mode: 'net', p, dec: i2ip(m) }) },
+    { t: 'AND the address with the mask: network address', x: 'AND keeps a bit only when both bits are 1. Every host bit becomes 0, so what is left is the network address.', h: brow('IP address', n, { mode: 'on', dec: ip }) + brow('Subnet mask', m, { mode: 'on', dec: i2ip(m) }) + brow('AND result', net, { mode: 'net', p, dec: i2ip(net) + '  ← network address' }) },
+    { t: 'Set all host bits to 1: broadcast address', x: 'The broadcast address is the last address of the subnet: the network bits stay and every host bit becomes 1.', h: brow('Network', net, { mode: 'net', p }) + brow('Broadcast', bc, { mode: 'net', p, dec: i2ip(bc) + '  ← broadcast address' }) },
+    { t: 'Usable range and number of hosts', x: hb >= 2 ? `With ${hb} host bits there are 2^${hb} = ${total.toLocaleString()} addresses. Two are reserved (network and broadcast), leaving ${hosts.toLocaleString()} usable hosts.` : (hb === 1 ? '/31 has only 2 addresses and is used on point-to-point links, with no network or broadcast address.' : '/32 is a single host address.'),
+      h: `<table class="wk"><tbody><tr><td>Network address</td><td><b>${i2ip(net)}</b></td></tr><tr><td>First usable host</td><td><b>${i2ip(first)}</b></td></tr><tr><td>Last usable host</td><td><b>${i2ip(lastH)}</b></td></tr><tr><td>Broadcast address</td><td><b>${i2ip(bc)}</b></td></tr><tr><td>Usable hosts</td><td><b>${hosts.toLocaleString()}</b>${hb >= 2 ? ` (2^${hb} − 2)` : ''}</td></tr><tr><td>Subnet mask / wildcard</td><td><b>${i2ip(m)}</b> / ${i2ip(wild)}</td></tr>${block ? `<tr><td>Block size (octet ${oi + 1})</td><td><b>${block}</b>: networks start at multiples of ${block}</td></tr>` : ''}</tbody></table>` }];
+  if (p0 && p > p0) {
+    const b = p - p0, count = Math.pow(2, b), base = (n & maskI(p0)) >>> 0, idx = Math.floor((net - base) / total), want = new Set([idx]);
+    for (let k = 0; k < Math.min(count, 8); k++) want.add(k);
+    want.add(count - 1);
+    const list = [...want].sort((a, c) => a - c); let rowsH = '', prev = -1;
+    list.forEach(k => { if (k - prev > 1) rowsH += '<tr><td colspan="5">…</td></tr>'; const nn = base + k * total; rowsH += `<tr class="${k === idx ? 'cur' : ''}"><td>${k + 1}</td><td>${i2ip(nn)}</td><td>${i2ip(hb >= 2 ? nn + 1 : nn)}</td><td>${i2ip(hb >= 2 ? nn + total - 2 : nn + total - 1)}</td><td>${i2ip(nn + total - 1)}</td></tr>`; prev = k; });
+    S.push({ t: 'See where it sits among the subnets', x: `The classful network ${i2ip(base)}/${p0} borrows ${b} bit${b > 1 ? 's' : ''} for subnets (${p} − ${p0}), giving 2^${b} = ${count.toLocaleString()} subnets. Your address is in subnet ${idx + 1}.`, h: `<table class="wk"><thead><tr><th>#</th><th>Network</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr></thead><tbody>${rowsH}</tbody></table>` });
+  } else S.push({ t: 'Subnet or not?', x: p0 ? `The prefix /${p} equals or is shorter than the default /${p0} of this class, so there is no subnetting: the whole network is one subnet.` : 'This address is not in Class A, B or C, so there is no classful default to compare with.', h: `<p>${p0 ? `No bits are borrowed. /${p} is the default mask (or a supernet).` : 'Subnetting by classful rules applies to Class A, B and C addresses.'}</p>` });
+  return { val: i2ip(net), ans: `${ip}/${p} → network ${i2ip(net)} · broadcast ${i2ip(bc)} · hosts ${i2ip(first)} to ${i2ip(lastH)} (${hosts.toLocaleString()} usable) · mask ${i2ip(m)}`, steps: S };
+}
+function build5() {
+  const t = $('t5').value, v = $('v5').value;
+  return { bd: () => b_bd(v), db: () => b_div(v, 2, 65535, '01', 'binary'), dh: () => b_div(v, 16, 4294967295, HX, 'hex'), hd: () => b_hd(v), bh: () => b_bh(v), hb: () => b_hb(v), cl: () => b_cl(v), sn: () => b_sn(v, $('pf5').value) }[t]();
+}
+
+/* ---------- engine ---------- */
+let P5 = null, i5 = -1;
+const R5 = { run: false, tm: null, tk: null, dl: 0 };
+const last5 = () => !!P5 && i5 >= P5.steps.length - 1;
+function d5ms() { let v = parseFloat($('d5').value); if (!(v > 0)) v = 3; return Math.min(Math.max(v, 0.3), 60) * 1000; }
+function clr5() { clearTimeout(R5.tm); clearInterval(R5.tk); R5.tm = R5.tk = null; const c = $('cbar5'); c.style.transition = 'none'; c.style.width = '0'; $('cd5').innerHTML = '&nbsp;'; }
+function ui5f() {
+  $('p5').disabled = !P5 || last5();
+  $('p5').textContent = R5.run ? 'Pause' : (P5 && !last5() ? 'Resume' : 'Pause');
+  $('s5').textContent = last5() ? 'Run again' : 'Start';
+}
+function work5(n) {
+  const secs = [];
+  P5.steps.slice(0, n + 1).forEach(s => { if (s.rep) secs.pop(); secs.push(s.h); });
+  return secs.map((h, k) => `<div class="sec${k === secs.length - 1 ? ' cur' : ''}">${h}</div>`).join('');
+}
+function show5(n) {
+  const s = P5.steps[n];
+  $('n5t').textContent = s.t; $('n5c').textContent = `Step ${n + 1} of ${P5.steps.length}`; $('n5p').textContent = s.x;
+  $('wk5').innerHTML = work5(n);
+  $('prog5').innerHTML = P5.steps.map((_, j) => `<i class="${j < n ? 'done' : j === n ? 'cur' : ''}"></i>`).join('');
+  if (last5()) { R5.run = false; clr5(); $('cd5').textContent = 'Process finished.'; $('ans5').hidden = false; $('ans5').textContent = P5.ans; }
+  ui5f();
+}
+function reset5() {
+  R5.run = false; clr5(); P5 = null; i5 = -1; ui5f();
+  $('wk5').innerHTML = '<span class="empty">The working will appear here, one step at a time.</span>'; $('ans5').hidden = true; $('prog5').innerHTML = '';
+  $('n5t').textContent = 'Ready'; $('n5c').textContent = 'Choose a topic, type a value, then press Start.';
+  $('n5p').textContent = 'Every number system is just a different way of counting. Binary uses 2 digits, decimal 10, and hex 16.';
+}
+function adv5() {
+  if (!P5 || last5()) {
+    reset5(); const r = build5();
+    if (r.err) { $('n5t').textContent = 'Check the input'; $('n5c').textContent = 'Input problem'; $('n5p').textContent = r.err; $('ans5').hidden = false; $('ans5').textContent = r.err; return false; }
+    P5 = r; i5 = -1;
+  }
+  i5++; show5(i5); return true;
+}
+function sch5() {
+  clr5(); if (!R5.run || last5()) return;
+  const d = d5ms(); R5.dl = Date.now() + d;
+  const c = $('cbar5'); void c.offsetWidth; c.style.transition = 'width ' + d + 'ms linear'; c.style.width = '100%';
+  const t = () => { $('cd5').textContent = 'Next step in ' + Math.max(0, (R5.dl - Date.now()) / 1000).toFixed(1) + ' s'; };
+  t(); R5.tk = setInterval(t, 100);
+  R5.tm = setTimeout(() => { adv5(); sch5(); }, d);
+}
+function start5() { reset5(); R5.run = true; if (adv5()) sch5(); else R5.run = false; ui5f(); }
+function pause5() {
+  if (!P5 || last5()) return;
+  R5.run = !R5.run;
+  if (R5.run) sch5(); else { clr5(); $('cd5').textContent = 'Paused. Press Resume to continue automatically.'; }
+  ui5f();
+}
+function next5() {
+  if (R5.run) { R5.run = false; clr5(); }
+  if (adv5() && !last5()) $('cd5').textContent = 'Paused. Press Resume to continue automatically.';
+}
+
+/* ---------- topic, chips, helpers ---------- */
+function setTopic5(keepVal) {
+  const t = $('t5').value;
+  $('vl5').textContent = LAB5[t]; if (!keepVal) $('v5').value = DEF5[t];
+  $('pfl5').hidden = t !== 'sn'; $('hp5').hidden = t !== 'sn';
+  const ch = $('ch5'); ch.innerHTML = '<span>Try:</span>';
+  EX5[t].forEach(e => { const b = document.createElement('button'); b.className = 'chip'; const arr = Array.isArray(e); b.textContent = arr ? `${e[0]}/${e[1]}` : e; b.onclick = () => { $('v5').value = arr ? e[0] : e; if (arr) $('pf5').value = e[1]; reset5(); }; ch.appendChild(b); });
+  $('qz5').hidden = true;
+}
+$('ns5').onfocus = () => {};
+$('nsb5').onclick = () => {
+  const o = parseIp($('v5').value), N = parseInt($('ns5').value, 10);
+  if (!o || !(N >= 1)) { $('hn5').textContent = 'Type a valid IPv4 address first and a number of subnets.'; return; }
+  const p0 = o[0] < 128 ? 8 : o[0] < 192 ? 16 : o[0] < 224 ? 24 : 0;
+  if (!p0) { $('hn5').textContent = 'Only Class A, B or C addresses have a classful default to borrow from.'; return; }
+  const b = Math.ceil(Math.log2(N)), p = p0 + b;
+  if (p > 30) { $('hn5').textContent = `That needs /${p}, which leaves too few hosts. Ask for fewer subnets.`; return; }
+  $('pf5').value = p; $('hn5').textContent = `${N} subnets need ${b} borrowed bit${b > 1 ? 's' : ''} (2^${b} = ${Math.pow(2, b)}), so /${p0} + ${b} = /${p}.`; reset5();
+};
+$('nhb5').onclick = () => {
+  const H = parseInt($('nh5').value, 10);
+  if (!(H >= 1)) { $('hn5').textContent = 'Type how many hosts you need.'; return; }
+  const hb = Math.ceil(Math.log2(H + 2)), p = 32 - hb;
+  if (p < 1) { $('hn5').textContent = 'That is more hosts than IPv4 can hold.'; return; }
+  $('pf5').value = p; $('hn5').textContent = `${H} hosts need ${hb} host bits (2^${hb} − 2 = ${Math.pow(2, hb) - 2} usable), so /${32 - hb}.`; reset5();
+};
+
+/* ---------- quiz ---------- */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+let QZ = null;
+function quiz5(t) {
+  const v = rnd(16, 4095);
+  switch (t) {
+    case 'bd': { const x = rnd(1, 255), b = x.toString(2).padStart(8, '0'); return { q: `Convert ${b} (binary) to decimal.`, a: String(x), inp: b }; }
+    case 'db': { const x = rnd(1, 255); return { q: `Convert ${x} (decimal) to binary.`, a: x.toString(2), inp: String(x) }; }
+    case 'dh': return { q: `Convert ${v} (decimal) to hex.`, a: v.toString(16).toUpperCase(), inp: String(v) };
+    case 'hd': return { q: `Convert ${v.toString(16).toUpperCase()} (hex) to decimal.`, a: String(v), inp: v.toString(16).toUpperCase() };
+    case 'bh': return { q: `Convert ${v.toString(2)} (binary) to hex.`, a: v.toString(16).toUpperCase(), inp: v.toString(2) };
+    case 'hb': return { q: `Convert ${v.toString(16).toUpperCase()} (hex) to binary.`, a: v.toString(2), inp: v.toString(16).toUpperCase() };
+    case 'cl': { const f = [rnd(1, 126), rnd(128, 191), rnd(192, 223), rnd(224, 239), rnd(240, 254)][rnd(0, 4)], ip = `${f}.${rnd(0, 255)}.${rnd(0, 255)}.${rnd(1, 254)}`; return { q: `Which class is ${ip}? (A, B, C, D or E)`, a: clsOf(f), inp: ip }; }
+    default: { const p = rnd(25, 30), ip = `${['192.168.' + rnd(0, 255), '200.' + rnd(1, 200) + '.' + rnd(0, 255)][rnd(0, 1)]}.${rnd(1, 254)}`, net = (ip2i(parseIp(ip)) & maskI(p)) >>> 0; return { q: `What is the network address of ${ip}/${p}?`, a: i2ip(net), inp: ip, pre: p }; }
+  }
+}
+const norm5 = s => { let r = String(s).trim().toUpperCase().replace(/\s+/g, '').replace(/^0X/, '').replace(/^CLASS/, ''); if (/^[0-9A-F]+$/.test(r)) r = r.replace(/^0+(?=.)/, ''); return r; };
+function newQ5() { QZ = quiz5($('t5').value); $('qz5').hidden = false; $('qq5').textContent = QZ.q; $('qa5').value = ''; $('qf5').textContent = ''; $('qf5').className = 'fb'; $('qa5').focus(); }
+$('qb5').onclick = newQ5; $('qn5').onclick = newQ5;
+$('qc5').onclick = () => {
+  if (!QZ) return;
+  const ok = norm5($('qa5').value) === norm5(QZ.a);
+  $('qf5').className = 'fb ' + (ok ? 'ok' : 'bad');
+  $('qf5').textContent = ok ? 'Correct!' : `Not quite. The answer is ${QZ.a}. Press Show me the steps to see why.`;
+};
+$('qa5').addEventListener('keydown', e => { if (e.key === 'Enter') $('qc5').click(); });
+$('qs5').onclick = () => { if (!QZ) return; $('v5').value = QZ.inp; if (QZ.pre) $('pf5').value = QZ.pre; start5(); };
+
+$('s5').onclick = start5; $('p5').onclick = pause5; $('x5').onclick = next5; $('r5').onclick = reset5;
+$('t5').onchange = () => { setTopic5(false); reset5(); };
+$('v5').addEventListener('input', () => { if (P5) reset5(); }); $('pf5').addEventListener('input', () => { if (P5) reset5(); });
+$('d5').addEventListener('input', () => { if (R5.run) sch5(); });
+setTopic5(false); reset5();
+
+/* tabs */
+function tab(n) {
+  if (running) pauseResume();
+  if (R2.run) pause2();
+  if (R3.run) pause3();
+  if (R4.run) pause4();
+  if (R5.run) pause5();
+  [1, 2, 3, 4, 5].forEach(k => { $('l' + k).hidden = n !== k; $('tab' + k).classList.toggle('on', n === k); });
+}
+[1, 2, 3, 4, 5].forEach(k => { $('tab' + k).onclick = () => tab(k); });
+init2(); ui2();
+</script>
+</body>
+</html>
