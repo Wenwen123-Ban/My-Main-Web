@@ -109,3 +109,19 @@
   .portfolio-learning-section { margin-top: 28px; }
   .portfolio-template-code { font-size: .67rem; }
 }
+
+
+/* Browser-to-server flow illustration for the Login Flow Visualizer project card. */
+.portfolio-art-login-flow { background: radial-gradient(circle at 50% 45%, #dceeed 0, #e9f0e8 55%, #f4eadc 100%); }
+.portfolio-login-flow-art { display: flex; min-height: 100px; align-items: center; justify-content: center; gap: clamp(5px, 1.2vw, 12px); }
+.portfolio-flow-node { display: grid; flex: 1 1 0; max-width: 126px; min-width: 0; min-height: 60px; align-content: center; justify-items: center; gap: 3px; padding: 8px 5px; border: 1px solid rgba(255,255,255,.88); border-radius: 14px; color: #244258; background: rgba(255,255,255,.72); box-shadow: 0 10px 24px rgba(33,57,71,.09); text-align: center; }
+.portfolio-flow-node strong { font-size: .76rem; }
+.portfolio-flow-node small { color: #687b83; font-size: .64rem; font-weight: 750; }
+.portfolio-flow-arrow { flex: 0 0 auto; color: #0b8279; font-size: 1.05rem; font-weight: 950; }
+@media (max-width: 420px) {
+  .portfolio-login-flow-art { gap: 4px; }
+  .portfolio-flow-node { min-height: 54px; padding: 7px 3px; }
+  .portfolio-flow-node strong { font-size: .68rem; }
+  .portfolio-flow-node small { font-size: .58rem; }
+  .portfolio-flow-arrow { font-size: .9rem; }
+}

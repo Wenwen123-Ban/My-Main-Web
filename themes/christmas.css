@@ -107,6 +107,7 @@
 .portfolio-page .portfolio-project-links a:hover { color: #a33b45; border-color: #e4c9bc; background: #fbf1eb; }
 .portfolio-page .portfolio-art { background: linear-gradient(145deg, #eaf1e5, #f4e8dc); }
 .portfolio-page .portfolio-art-main { background: linear-gradient(140deg, #e2eee1, #f7eee0 68%, #f3e3e0); }
+.portfolio-page .portfolio-art-login-flow { background: linear-gradient(140deg, #e1efe8, #f5ecd9 66%, #e9e3ef); }
 .portfolio-page .portfolio-art-nexus { background: linear-gradient(145deg, #f2e4de, #e8efe2); }
 .portfolio-page .portfolio-art-open-world { background: linear-gradient(145deg, #e0efe2, #e8eddc); }
 .portfolio-page .portfolio-art-library { background: linear-gradient(145deg, #f5edda, #f2e2dc); }
