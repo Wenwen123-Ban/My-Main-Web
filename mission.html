@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My mission: keep learning, build practical solutions, and prepare for future technology breakthroughs.">
+  <title>My Mission | Erwin A. Galagal</title>
+  <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="direction-pages.css">
+</head>
+<body class="direction-body mission-page">
+  <main class="container direction-page">
+    <section class="hero direction-hero" aria-labelledby="pageTitle">
+      <div class="direction-hero-copy">
+        <p class="eyebrow">01 / Personal direction</p>
+        <h1 id="pageTitle">My Mission<span>Build with intent.</span></h1>
+        <p class="lead">Learn deeply, put knowledge into practice, and build useful solutions with care for what comes next.</p>
+        <div class="quick-actions direction-hero-actions">
+          <a class="button" href="vision.html">Explore my vision <span aria-hidden="true">&rarr;</span></a>
+          <a class="button secondary" href="portfolio.html">Visit my portfolio</a>
+        </div>
+      </div>
+      <div class="direction-artwork mission-artwork" aria-hidden="true">
+        <span class="direction-orbit direction-orbit-one"></span>
+        <span class="direction-orbit direction-orbit-two"></span>
+        <span class="direction-orbit direction-orbit-three"></span>
+        <span class="direction-art-core">Build<br>with purpose</span>
+        <span class="direction-art-node direction-art-node-one"><span>01</span>Learn</span>
+        <span class="direction-art-node direction-art-node-two"><span>02</span>Apply</span>
+        <span class="direction-art-node direction-art-node-three"><span>03</span>Improve</span>
+      </div>
+    </section>
+
+    <nav class="nav-panel" aria-label="Primary navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="download.html">Projects</a></li>
+        <li><a href="portfolio.html">Portfolio</a></li>
+        <li><a href="mission.html" aria-current="page">Mission</a></li>
+        <li><a href="vision.html">Vision</a></li>
+        <li><a href="subj.html">Subjects</a></li>
+      </ul>
+      <div class="dropdown">
+        <button class="dropbtn" id="moreLinksButton" type="button" aria-expanded="false" aria-controls="moreLinksMenu">More links <span aria-hidden="true">&#9662;</span></button>
+        <div class="dropdown-content" id="moreLinksMenu">
+          <a href="Subj_manage.html">Semestral subject list</a>
+          <a href="calcugrade.html">CalcuGrade</a>
+          <a href="calendar.html">Monthly check-ins</a>
+          <a href="login-flow-visualizer.html">Login Flow Visualizer</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="panel direction-statement" aria-labelledby="statementTitle">
+      <div class="direction-statement-label">
+        <p class="eyebrow">01 / Mission statement</p>
+        <h2 id="statementTitle">The work I commit to</h2>
+        <span class="badge">Learn &middot; plan &middot; build</span>
+      </div>
+      <blockquote>
+        <p>To continuously master and apply full-stack software development, network and systems engineering, and hands-on hardware optimization&mdash;combining disciplined execution with proactive planning to build practical, high-efficiency solutions today while laying the technical foundation for tomorrow's breakthroughs.</p>
+      </blockquote>
+    </section>
+
+    <section class="direction-section" aria-labelledby="commitmentsTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">How I approach the work</p><h2 id="commitmentsTitle">Three commitments behind the mission</h2></div>
+        <span class="badge">Mission in practice</span>
+      </div>
+      <div class="direction-card-grid">
+        <article class="panel direction-card">
+          <span class="direction-card-index">01</span>
+          <h3>Master and apply</h3>
+          <p>Keep growing across full-stack development, networking, systems engineering, and hands-on hardware optimization, then use that knowledge in practical work.</p>
+        </article>
+        <article class="panel direction-card">
+          <span class="direction-card-index">02</span>
+          <h3>Execute with discipline</h3>
+          <p>Pair careful follow-through with proactive planning so solutions are useful, efficient, and built with a clear purpose.</p>
+        </article>
+        <article class="panel direction-card">
+          <span class="direction-card-index">03</span>
+          <h3>Prepare for what comes next</h3>
+          <p>Solve practical problems today while building the technical foundation for tomorrow's breakthroughs.</p>
+        </article>
+      </div>
+      <div class="direction-band">
+        <span class="direction-band-mark" aria-hidden="true">M</span>
+        <div><h2>Today?s solutions, tomorrow?s foundation</h2><p>This mission keeps practical building connected to long-term learning and preparation.</p></div>
+      </div>
+    </section>
+
+    <footer class="direction-footer">
+      <span>Personal direction &mdash; Mission</span>
+      <span><a href="vision.html">Continue to my vision &rarr;</a> &nbsp; <a href="portfolio.html">Return to portfolio</a></span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      const button = document.getElementById("moreLinksButton");
+      const menu = document.getElementById("moreLinksMenu");
+      if (!button || !menu) return;
+      function closeMenu() { button.classList.remove("active"); menu.classList.remove("active"); button.setAttribute("aria-expanded", "false"); }
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(open));
+        button.classList.toggle("active", open);
+        menu.classList.toggle("active", open);
+      });
+      document.addEventListener("click", function (event) {
+        if (!button.contains(event.target) && !menu.contains(event.target)) closeMenu();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { closeMenu(); button.focus(); }
+      });
+    }());
+  </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My vision: lifelong learning and innovation across software, hardware, and technology leadership.">
+  <title>My Vision | Erwin A. Galagal</title>
+  <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="direction-pages.css">
+</head>
+<body class="direction-body vision-page">
+  <main class="container direction-page">
+    <section class="hero direction-hero" aria-labelledby="pageTitle">
+      <div class="direction-hero-copy">
+        <p class="eyebrow">02 / Future direction</p>
+        <h1 id="pageTitle">My Vision<span>Shape what comes next.</span></h1>
+        <p class="lead">Grow across disciplines, connect ideas from software and hardware, and help shape the next generation of technology.</p>
+        <div class="quick-actions direction-hero-actions">
+          <a class="button" href="mission.html"><span aria-hidden="true">&larr;</span> Read my mission</a>
+          <a class="button secondary" href="portfolio.html">Visit my portfolio</a>
+        </div>
+      </div>
+      <div class="direction-artwork vision-artwork" aria-hidden="true">
+        <span class="direction-orbit direction-orbit-one"></span>
+        <span class="direction-orbit direction-orbit-two"></span>
+        <span class="direction-orbit direction-orbit-three"></span>
+        <span class="direction-art-core">Next<br>generation</span>
+        <span class="direction-art-node direction-art-node-one"><span>01</span>Software</span>
+        <span class="direction-art-node direction-art-node-two"><span>02</span>Hardware</span>
+        <span class="direction-art-node direction-art-node-three"><span>03</span>Leadership</span>
+      </div>
+    </section>
+
+    <nav class="nav-panel" aria-label="Primary navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="download.html">Projects</a></li>
+        <li><a href="portfolio.html">Portfolio</a></li>
+        <li><a href="mission.html">Mission</a></li>
+        <li><a href="vision.html" aria-current="page">Vision</a></li>
+        <li><a href="subj.html">Subjects</a></li>
+      </ul>
+      <div class="dropdown">
+        <button class="dropbtn" id="moreLinksButton" type="button" aria-expanded="false" aria-controls="moreLinksMenu">More links <span aria-hidden="true">&#9662;</span></button>
+        <div class="dropdown-content" id="moreLinksMenu">
+          <a href="Subj_manage.html">Semestral subject list</a>
+          <a href="calcugrade.html">CalcuGrade</a>
+          <a href="calendar.html">Monthly check-ins</a>
+          <a href="login-flow-visualizer.html">Login Flow Visualizer</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="panel direction-statement" aria-labelledby="statementTitle">
+      <div class="direction-statement-label">
+        <p class="eyebrow">02 / Vision statement</p>
+        <h2 id="statementTitle">The future I want to help shape</h2>
+        <span class="badge">Learn &middot; connect &middot; lead</span>
+      </div>
+      <blockquote>
+        <p>To evolve into a lifelong learner, innovator, and technology pioneer who bridges software architecture, hardware engineering, and strategic leadership&mdash;pushing the boundaries of modern and future technologies, and standing ready to compete alongside or partner with global technology leaders in shaping next-generation software and hardware.</p>
+      </blockquote>
+    </section>
+
+    <section class="direction-section" aria-labelledby="horizonTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">A long-term horizon</p><h2 id="horizonTitle">The direction I?m growing toward</h2></div>
+        <span class="badge">Vision in focus</span>
+      </div>
+      <div class="direction-card-grid">
+        <article class="panel direction-card">
+          <span class="direction-card-index">01</span>
+          <h3>Keep learning and innovating</h3>
+          <p>Build a lifelong practice of learning, adapting, and exploring the technologies shaping the present and the future.</p>
+        </article>
+        <article class="panel direction-card">
+          <span class="direction-card-index">02</span>
+          <h3>Bridge disciplines</h3>
+          <p>Bring software architecture, hardware engineering, and strategic leadership together to see technology as a connected whole.</p>
+        </article>
+        <article class="panel direction-card">
+          <span class="direction-card-index">03</span>
+          <h3>Contribute at global scale</h3>
+          <p>Be ready to compete alongside or partner with technology leaders in shaping next-generation software and hardware.</p>
+        </article>
+      </div>
+      <div class="direction-band">
+        <span class="direction-band-mark" aria-hidden="true">V</span>
+        <div><h2>From curiosity to contribution</h2><p>This vision is a direction to keep working toward through steady learning, connected thinking, and meaningful builds.</p></div>
+      </div>
+    </section>
+
+    <footer class="direction-footer">
+      <span>Personal direction &mdash; Vision</span>
+      <span><a href="mission.html">&larr; Return to my mission</a> &nbsp; <a href="portfolio.html">Explore my portfolio</a></span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      const button = document.getElementById("moreLinksButton");
+      const menu = document.getElementById("moreLinksMenu");
+      if (!button || !menu) return;
+      function closeMenu() { button.classList.remove("active"); menu.classList.remove("active"); button.setAttribute("aria-expanded", "false"); }
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(open));
+        button.classList.toggle("active", open);
+        menu.classList.toggle("active", open);
+      });
+      document.addEventListener("click", function (event) {
+        if (!button.contains(event.target) && !menu.contains(event.target)) closeMenu();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { closeMenu(); button.focus(); }
+      });
+    }());
+  </script>
+</body>
+</html>
