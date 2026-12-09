@@ -708,43 +708,43 @@ TEST 7 — NEXUS link
 
 ```
 subjects.json:
-  - [ ] File created with correct structure
-  - [ ] At least 2 sample subjects added for testing
-  - [ ] Committed to repo
+  - [/] File created with correct structure
+  - [/] At least 2 sample subjects added for testing
+  - [/] Committed to repo
 
 script.js shared:
-  - [ ] getTodayCode() returns correct day code
-  - [ ] timeToMinutes() converts correctly
-  - [ ] minutesToDisplay() shows AM/PM format
-  - [ ] getSubjects() reads localStorage
-  - [ ] fetchFromJSON() loads from subjects.json
+  - [/] getTodayCode() returns correct day code
+  - [/] timeToMinutes() converts correctly
+  - [/] minutesToDisplay() shows AM/PM format
+  - [/] getSubjects() reads localStorage
+  - [/] fetchFromJSON() loads from subjects.json
 
 index.html:
-  - [ ] Today's subjects section renders correctly
-  - [ ] Subjects filtered to current day only
-  - [ ] Sorted by time_start ascending
-  - [ ] Weekend message shows on Saturday/Sunday
-  - [ ] Clock updates live every second
-  - [ ] NEXUS link in dropdown works
+  - [/] Today's subjects section renders correctly
+  - [/] Subjects filtered to current day only
+  - [/] Sorted by time_start ascending
+  - [/] Weekend message shows on Saturday/Sunday
+  - [/] Clock updates live every second
+  - [/] NEXUS link in dropdown works
 
 subj.html:
-  - [ ] All subjects listed grouped by day
-  - [ ] Each day group has a header (── MONDAY ──)
-  - [ ] Subjects within each day sorted by time
-  - [ ] Add form has all required fields
-  - [ ] Validation catches empty code/description
-  - [ ] End time before start time is rejected
-  - [ ] Time conflict is detected and shown
-  - [ ] Delete removes subject immediately
-  - [ ] Download JSON produces valid file
-  - [ ] Import JSON loads subjects correctly
-  - [ ] Download reminder shown after every change
+  - [/] All subjects listed grouped by day
+  - [/] Each day group has a header (── MONDAY ──)
+  - [/] Subjects within each day sorted by time
+  - [/] Add form has all required fields
+  - [/] Validation catches empty code/description
+  - [/] End time before start time is rejected
+  - [/] Time conflict is detected and shown
+  - [/] Delete removes subject immediately
+  - [/] Download JSON produces valid file
+  - [/] Import JSON loads subjects correctly
+  - [/] Download reminder shown after every change
 
 Deployment:
-  - [ ] GitHub Pages enabled for this repo
-  - [ ] Live URL confirmed working
-  - [ ] subjects.json loads on live URL
-  - [ ] NEXUS link opens correctly from live site
+  - [/] GitHub Pages enabled for this repo
+  - [/] Live URL confirmed working
+  - [/] subjects.json loads on live URL
+  - [/] NEXUS link opens correctly from live site
 ```
 
 ---
