@@ -125,3 +125,19 @@
   .portfolio-flow-node small { font-size: .58rem; }
   .portfolio-flow-arrow { font-size: .9rem; }
 }
+
+/* Winter Lights Countdown project card illustration. */
+.portfolio-art-winter-lights { background: radial-gradient(ellipse at 50% 55%, #e0ede0 0, #e9f0e5 48%, #f4e9dc 100%); }
+.portfolio-winter-tree-art { position: relative; display: block; width: 150px; height: 126px; margin: 0 auto; }
+.winter-art-tier { position: absolute; display: block; left: 50%; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: translateX(-50%); }
+.winter-art-tier-top { top: 11px; width: 48px; height: 43px; background: linear-gradient(90deg, #236248, #317b54); }
+.winter-art-tier-middle { top: 31px; width: 76px; height: 61px; background: linear-gradient(90deg, #1f6044, #34815a); }
+.winter-art-tier-bottom { top: 53px; width: 106px; height: 69px; background: linear-gradient(90deg, #20593f, #347d50); }
+.winter-art-trunk { position: absolute; bottom: 0; left: calc(50% - 5px); width: 10px; height: 17px; border-radius: 2px; background: #846042; }
+.winter-art-star { position: absolute; z-index: 2; top: -2px; left: calc(50% - 8px); color: #d1a348; font-size: 16px; font-style: normal; text-shadow: 0 0 10px rgba(247,200,99,.55); }
+.winter-art-light { position: absolute; z-index: 3; width: 8px; height: 8px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; background: #e6b757; box-shadow: 0 0 10px rgba(231,184,83,.62); }
+.winter-art-light-a { top: 46px; left: calc(50% - 21px); }
+.winter-art-light-b { top: 67px; left: calc(50% + 18px); background: #c95761; box-shadow: 0 0 10px rgba(201,87,97,.5); }
+.winter-art-light-c { top: 82px; left: calc(50% - 38px); background: #e6b757; }
+.winter-art-light-d { top: 98px; left: calc(50% + 32px); background: #6aa98b; box-shadow: 0 0 10px rgba(106,169,139,.55); }
+.winter-art-light-e { top: 57px; left: calc(50% - 3px); background: #f4eac4; }
