@@ -591,3 +591,31 @@ body.portfolio-page[data-holiday-theme="night"] .portfolio-cv-contact::before { 
 .portfolio-page .portfolio-art-winter-lights .winter-art-tier-top { background: linear-gradient(90deg, #246043, #3b8053); }
 .portfolio-page .portfolio-art-winter-lights .winter-art-tier-middle { background: linear-gradient(90deg, #1e5b40, #31784d); }
 .portfolio-page .portfolio-art-winter-lights .winter-art-tier-bottom { background: linear-gradient(90deg, #1c5239, #2c7047); }
+/* Higher-contrast project actions for both Christmas lighting modes. */
+.portfolio-page .portfolio-project-links a {
+  border-color: #c5d9c1;
+  color: #174c37;
+  background: #edf5e9;
+  box-shadow: 0 3px 9px rgba(36, 76, 55, .08);
+}
+.portfolio-page .portfolio-project-links a:hover,
+.portfolio-page .portfolio-project-links a:focus-visible {
+  border-color: #872f39;
+  color: #fff;
+  background: #872f39;
+  box-shadow: 0 5px 13px rgba(135, 47, 57, .2);
+  text-decoration: none;
+}
+body.portfolio-page[data-holiday-theme="night"] .portfolio-project-links a {
+  border-color: #64795f;
+  color: #e1efdf;
+  background: #35483a;
+  box-shadow: 0 3px 9px rgba(5, 16, 10, .2);
+}
+body.portfolio-page[data-holiday-theme="night"] .portfolio-project-links a:hover,
+body.portfolio-page[data-holiday-theme="night"] .portfolio-project-links a:focus-visible {
+  border-color: #a77768;
+  color: #fff0c9;
+  background: #5a3f3c;
+  box-shadow: 0 5px 14px rgba(5, 16, 10, .25);
+}
