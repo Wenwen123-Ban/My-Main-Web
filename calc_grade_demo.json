@@ -8,9 +8,8 @@
             "show_semester": true,
             "calculated_average": 0,
             "subjects": [
-                { "subject_name": "Demo Subject A", "subject_grade": 88 },
-                { "subject_name": "Demo Subject B", "subject_grade": 92 },
-                { "subject_name": "Demo Subject C", "subject_grade": 85 }
+                { "subject_name": "Demo Subject A", "subject_grade": 94 },
+                { "subject_name": "Demo Subject B", "subject_grade": 92 }
             ]
         },
         {
