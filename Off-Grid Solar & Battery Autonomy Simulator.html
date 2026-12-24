@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Off-Grid Solar &amp; Battery Autonomy Simulator (Mindanao)</title>
+  <style>
+    /* ======================================================================
+       Design Tokens & Theme Variables (Dark Slate + Solar Amber + Cyan)
+       ====================================================================== */
+    :root {
+      --bg-canvas: #0b101b;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #172033;
+      --bg-input: #0d1422;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-solar: #f59e0b;
+      --accent-solar-soft: rgba(245, 158, 11, 0.16);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 45%),
+                  radial-gradient(circle at 85% 10%, rgba(245, 158, 11, 0.08), transparent 45%),
+                  var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ======================================================================
+       Layout Shell
+       ====================================================================== */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 28px 24px 56px;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-solar);
+      background: var(--accent-solar-soft);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ======================================================================
+       Buttons & Presets
+       ====================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      min-height: 38px;
+    }
+
+    button:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.active {
+      border-color: var(--accent-solar);
+      background: var(--accent-solar-soft);
+      color: #fde68a;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      border-color: transparent;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* ======================================================================
+       KPI Grid
+       ====================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .kpi-value.solar { color: var(--accent-solar); }
+    .kpi-value.cyan { color: var(--accent-cyan); }
+    .kpi-value.emerald { color: var(--accent-emerald); }
+    .kpi-value.rose { color: var(--accent-rose); }
+
+    /* ======================================================================
+       Main Content Grid (Controls + Chart)
+       ====================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 350px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* ======================================================================
+       Sliders
+       ====================================================================== */
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .control-top label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .control-readout {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-solar);
+      cursor: pointer;
+      height: 24px;
+      margin: 0;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ======================================================================
+       Canvas Chart & Tooltip
+       ====================================================================== */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+    }
+
+    @media (min-width: 768px) {
+      canvas {
+        height: 410px;
+      }
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: rgba(11, 16, 27, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      min-width: 195px;
+      display: none;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tooltip-row span:last-child {
+      color: var(--text-primary);
+    }
+
+    .weather-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .w-sunny { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .w-cloudy { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .w-rain { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ======================================================================
+       Day-by-Day Table
+       ====================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+      display: none;
+    }
+
+    .table-wrap.open {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .status-ok { color: var(--accent-emerald); }
+    .status-low { color: var(--accent-solar); }
+    .status-empty { color: var(--accent-rose); font-weight: 700; }
+
+    .alert-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+      display: none;
+    }
+
+    .alert-banner.warn {
+      display: block;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    .alert-banner.good {
+      display: block;
+      background: rgba(16, 185, 129, 0.11);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <div class="badge">Northern Mindanao &bull; Offline Simulator</div>
+        <h1>Off-Grid Solar &amp; Battery Autonomy Simulator</h1>
+        <p class="subtitle">
+          Realistic sawtooth charging/drain waves for LiFePO4 storage, local compute, and Philippine weather cycles.
+        </p>
+      </div>
+      <div class="toolbar">
+        <button id="modeBtn" type="button" title="Toggle between randomized multi-day PH weather and deterministic wave">
+          Weather: Randomized
+        </button>
+        <button id="rerollBtn" type="button" class="primary">Re-roll Weather</button>
+        <button id="toggleTableBtn" type="button">Show Day-by-Day Table</button>
+      </div>
+    </header>
+
+    <!-- Presets -->
+    <section class="presets-bar" aria-label="Scenario presets">
+      <span class="presets-label">Presets:</span>
+      <button type="button" class="preset-btn active" data-preset="baseline">42 kWh Baseline</button>
+      <button type="button" class="preset-btn" data-preset="habagat">Rainy / Habagat Week</button>
+      <button type="button" class="preset-btn" data-preset="server1kw">1kW Server Stress</button>
+      <button type="button" class="preset-btn" data-preset="elitedesk">EliteDesk + GPU</button>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Simulation summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Usable Battery (90% DoD)</div>
+        <div id="kpiUsable" class="kpi-value cyan">13.50 kWh</div>
+        <div id="kpiUsableSub" class="kpi-sub">15.0 kWh LiFePO4 pack</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Daily Solar Harvest</div>
+        <div id="kpiSolar" class="kpi-value solar">3.12 kWh/d</div>
+        <div id="kpiSolarSub" class="kpi-sub">3.8 eff. PSH model</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Daily Total Drain</div>
+        <div id="kpiDrain" class="kpi-value">2.00 kWh/d</div>
+        <div id="kpiDrainSub" class="kpi-sub">Load + inverter idle</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Battery Level at End</div>
+        <div id="kpiEnd" class="kpi-value emerald">13.50 kWh</div>
+        <div id="kpiEndSub" class="kpi-sub">100% of usable</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Min Dip / Autonomy</div>
+        <div id="kpiAutonomy" class="kpi-value">21+ days</div>
+        <div id="kpiAutonomySub" class="kpi-sub">Lowest: 12.10 kWh</div>
+      </div>
+    </section>
+
+    <!-- Controls & Chart -->
+    <div class="main-grid">
+      <aside class="card" aria-label="Simulation parameters">
+        <div class="card-header">
+          <h2 class="card-title">System &amp; Load Parameters</h2>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="batterySlider">Battery bank capacity</label>
+            <span id="batteryVal" class="control-readout">15 kWh</span>
+          </div>
+          <input id="batterySlider" type="range" min="5" max="30" step="1" value="15" />
+          <div class="range-bounds"><span>5 kWh</span><span>30 kWh</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="solarSlider">Solar panel array size</label>
+            <span id="solarVal" class="control-readout">1.2 kW</span>
+          </div>
+          <input id="solarSlider" type="range" min="0" max="5" step="0.2" value="1.2" />
+          <div class="range-bounds"><span>0 kW</span><span>5.0 kW</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="sunMixSlider">Good weather / sunny frequency</label>
+            <span id="sunMixVal" class="control-readout">60%</span>
+          </div>
+          <input id="sunMixSlider" type="range" min="0" max="100" step="5" value="60" />
+          <div class="range-bounds"><span>0% (Storm)</span><span>100% (Clear)</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="loadSlider">Monthly appliance + PC load</label>
+            <span id="loadVal" class="control-readout">42 kWh</span>
+          </div>
+          <input id="loadSlider" type="range" min="20" max="300" step="2" value="42" />
+          <div class="range-bounds"><span>20 kWh</span><span>300 kWh</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="inverterSlider">Inverter 24/7 idle draw</label>
+            <span id="inverterVal" class="control-readout">20 W</span>
+          </div>
+          <input id="inverterSlider" type="range" min="10" max="80" step="5" value="20" />
+          <div class="range-bounds"><span>10 W</span><span>80 W</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-top">
+            <label for="daysSlider">Simulation horizon</label>
+            <span id="daysVal" class="control-readout">21 days</span>
+          </div>
+          <input id="daysSlider" type="range" min="7" max="30" step="1" value="21" />
+          <div class="range-bounds"><span>7 days</span><span>30 days</span></div>
+        </div>
+      </aside>
+
+      <main class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Battery State-of-Charge Trajectory</h2>
+          </div>
+          <div class="legend">
+            <span class="legend-item">
+              <span class="swatch" style="background: #f59e0b;"></span>PH Weather Wave
+            </span>
+            <span class="legend-item">
+              <span class="swatch" style="background: #38bdf8;"></span>Zero-Sun Blackout Floor
+            </span>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <div id="alertBanner" class="alert-banner good"></div>
+
+        <p class="footer-note">
+          Model notes: 90% usable LiFePO4 DoD, ~92% AC conversion efficiency on appliance loads, 3.8 effective PSH per kWp on sunny days, ~55% yield on partly cloudy days, and ~18% diffuse yield on heavy rain days. Hover any day marker for exact harvest, drain, and weather state.
+        </p>
+
+        <div id="tableWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Weather</th>
+                <th>Solar In (kWh)</th>
+                <th>Total Drain (kWh)</th>
+                <th>Net (kWh)</th>
+                <th>End Charge (kWh)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ====================================================================
+      // Presets & Application State
+      // ====================================================================
+      const PRESETS = {
+        baseline:  { battery: 15, solar: 1.2, sunMix: 60, load: 42,  inverter: 20, days: 21 },
+        habagat:   { battery: 15, solar: 1.2, sunMix: 20, load: 42,  inverter: 20, days: 21 },
+        server1kw: { battery: 15, solar: 2.4, sunMix: 60, load: 300, inverter: 35, days: 21 },
+        elitedesk: { battery: 15, solar: 1.8, sunMix: 60, load: 95,  inverter: 20, days: 21 }
+      };
+
+      const state = {
+        battery: 15,
+        solar: 1.2,
+        sunMix: 60,
+        load: 42,
+        inverter: 20,
+        days: 21,
+        randomized: true,
+        seed: 20270101
+      };
+
+      // DOM references
+      const els = {
+        batterySlider: document.getElementById("batterySlider"),
+        solarSlider: document.getElementById("solarSlider"),
+        sunMixSlider: document.getElementById("sunMixSlider"),
+        loadSlider: document.getElementById("loadSlider"),
+        inverterSlider: document.getElementById("inverterSlider"),
+        daysSlider: document.getElementById("daysSlider"),
+
+        batteryVal: document.getElementById("batteryVal"),
+        solarVal: document.getElementById("solarVal"),
+        sunMixVal: document.getElementById("sunMixVal"),
+        loadVal: document.getElementById("loadVal"),
+        inverterVal: document.getElementById("inverterVal"),
+        daysVal: document.getElementById("daysVal"),
+
+        kpiUsable: document.getElementById("kpiUsable"),
+        kpiUsableSub: document.getElementById("kpiUsableSub"),
+        kpiSolar: document.getElementById("kpiSolar"),
+        kpiSolarSub: document.getElementById("kpiSolarSub"),
+        kpiDrain: document.getElementById("kpiDrain"),
+        kpiDrainSub: document.getElementById("kpiDrainSub"),
+        kpiEnd: document.getElementById("kpiEnd"),
+        kpiEndSub: document.getElementById("kpiEndSub"),
+        kpiAutonomy: document.getElementById("kpiAutonomy"),
+        kpiAutonomySub: document.getElementById("kpiAutonomySub"),
+
+        modeBtn: document.getElementById("modeBtn"),
+        rerollBtn: document.getElementById("rerollBtn"),
+        toggleTableBtn: document.getElementById("toggleTableBtn"),
+        tableWrap: document.getElementById("tableWrap"),
+        tableBody: document.getElementById("tableBody"),
+        alertBanner: document.getElementById("alertBanner"),
+        canvas: document.getElementById("simCanvas"),
+        tooltip: document.getElementById("tooltip")
+      };
+
+      // Seeded PRNG (Mulberry32) for reproducible re-rolls
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // ====================================================================
+      // Simulation Engine
+      // ====================================================================
+      function simulate() {
+        const usableCap = state.battery * 0.9;
+        const dailyLoadDrain = (state.load / 30) / 0.92;
+        const dailyInverterDrain = (state.inverter * 24) / 1000;
+        const dailyDrain = dailyLoadDrain + dailyInverterDrain;
+
+        const baseYield = state.solar * 3.8; // kWh per sunny kWp
+        const rng = createRng(state.seed);
+
+        const rows = [];
+        let waveLevel = usableCap;
+        let zeroSunLevel = usableCap;
+        let totalSolar = 0;
+        let minLevel = usableCap;
+        let firstDepletedDay = null;
+
+        // Weather regime probabilities derived from sunMix
+        const pSunny = Math.max(0, Math.min(1, (state.sunMix / 100) * 0.85));
+        const pRain = Math.max(0, Math.min(1 - pSunny, (1 - state.sunMix / 100) * 0.72));
+
+        let regime = null;
+        let regimeRemaining = 0;
+
+        for (let day = 1; day <= state.days; day++) {
+          let factor;
+          let weatherLabel;
+          let weatherClass;
+
+          if (!state.randomized) {
+            // Deterministic Philippine sawtooth cycle
+            const phase = Math.sin(day * 1.35);
+            const sunBias = (state.sunMix - 50) / 100;
+            const score = phase * 0.55 + sunBias;
+            if (score > 0.25) {
+              factor = 1.0;
+              weatherLabel = "Sunny";
+              weatherClass = "w-sunny";
+            } else if (score > -0.35) {
+              factor = 0.55;
+              weatherLabel = "Cloudy";
+              weatherClass = "w-cloudy";
+            } else {
+              factor = 0.18;
+              weatherLabel = "Rain";
+              weatherClass = "w-rain";
+            }
+          } else {
+            // Multi-day realistic weather spells (1–3 days per regime)
+            if (regimeRemaining <= 0) {
+              const r = rng();
+              if (r < pSunny) {
+                regime = "sunny";
+              } else if (r < pSunny + pRain) {
+                regime = "rain";
+              } else {
+                regime = "cloudy";
+              }
+              regimeRemaining = 1 + Math.floor(rng() * 3);
+            }
+            regimeRemaining--;
+
+            if (regime === "sunny") {
+              factor = 0.88 + rng() * 0.22;
+              weatherLabel = "Sunny";
+              weatherClass = "w-sunny";
+            } else if (regime === "rain") {
+              factor = 0.12 + rng() * 0.14;
+              weatherLabel = "Rain";
+              weatherClass = "w-rain";
+            } else {
+              factor = 0.42 + rng() * 0.25;
+              weatherLabel = "Cloudy";
+              weatherClass = "w-cloudy";
+            }
+          }
+
+          const solarIn = baseYield * factor;
+          totalSolar += solarIn;
+
+          const net = solarIn - dailyDrain;
+          waveLevel = Math.min(usableCap, Math.max(0, waveLevel + net));
+          zeroSunLevel = Math.max(0, zeroSunLevel - dailyDrain);
+
+          if (waveLevel < minLevel) minLevel = waveLevel;
+          if (waveLevel <= 0.01 && firstDepletedDay === null) {
+            firstDepletedDay = day;
+          }
+
+          rows.push({
+            day,
+            weatherLabel,
+            weatherClass,
+            solarIn,
+            dailyDrain,
+            net,
+            waveLevel,
+            zeroSunLevel
+          });
+        }
+
+        const avgSolar = totalSolar / state.days;
+        const endLevel = rows[rows.length - 1].waveLevel;
+
+        return {
+          usableCap,
+          dailyDrain,
+          avgSolar,
+          endLevel,
+          minLevel,
+          firstDepletedDay,
+          rows
+        };
+      }
+
+      // ====================================================================
+      // UI Updates (KPIs, Alert Banner, Table)
+      // ====================================================================
+      let lastSim = null;
+      let chartPoints = [];
+
+      function updateReadouts() {
+        els.batteryVal.textContent = `${state.battery} kWh`;
+        els.solarVal.textContent = `${state.solar.toFixed(1)} kW`;
+        els.sunMixVal.textContent = `${state.sunMix}%`;
+        els.loadVal.textContent = `${state.load} kWh`;
+        els.inverterVal.textContent = `${state.inverter} W`;
+        els.daysVal.textContent = `${state.days} days`;
+      }
+
+      function renderAll() {
+        updateReadouts();
+        const sim = simulate();
+        lastSim = sim;
+
+        // KPIs
+        els.kpiUsable.textContent = `${sim.usableCap.toFixed(2)} kWh`;
+        els.kpiUsableSub.textContent = `${state.battery.toFixed(1)} kWh LiFePO4 pack`;
+
+        els.kpiSolar.textContent = `${sim.avgSolar.toFixed(2)} kWh/d`;
+        els.kpiSolarSub.textContent = `${state.solar.toFixed(1)} kW array (${state.sunMix}% mix)`;
+
+        els.kpiDrain.textContent = `${sim.dailyDrain.toFixed(2)} kWh/d`;
+        els.kpiDrainSub.textContent = `${(state.load / 30).toFixed(2)} load + ${((state.inverter * 24) / 1000).toFixed(2)} inv`;
+
+        const endPct = sim.usableCap > 0 ? (sim.endLevel / sim.usableCap) * 100 : 0;
+        els.kpiEnd.textContent = `${sim.endLevel.toFixed(2)} kWh`;
+        els.kpiEnd.className = `kpi-value ${endPct > 40 ? "emerald" : endPct > 15 ? "solar" : "rose"}`;
+        els.kpiEndSub.textContent = `${endPct.toFixed(0)}% of usable`;
+
+        if (sim.firstDepletedDay !== null) {
+          els.kpiAutonomy.textContent = `${sim.firstDepletedDay} days`;
+          els.kpiAutonomy.className = "kpi-value rose";
+          els.kpiAutonomySub.textContent = `Depleted on Day ${sim.firstDepletedDay}`;
+        } else {
+          els.kpiAutonomy.textContent = `${state.days}+ days`;
+          els.kpiAutonomy.className = "kpi-value emerald";
+          els.kpiAutonomySub.textContent = `Lowest dip: ${sim.minLevel.toFixed(2)} kWh`;
+        }
+
+        // Alert banner
+        if (sim.firstDepletedDay !== null) {
+          els.alertBanner.className = "alert-banner warn";
+          els.alertBanner.textContent =
+            `Battery hits empty on Day ${sim.firstDepletedDay}. Increase solar array size, reduce continuous load/idle draw, or add a grid-fallback charger.`;
+        } else if (sim.minLevel < sim.usableCap * 0.25) {
+          els.alertBanner.className = "alert-banner warn";
+          els.alertBanner.textContent =
+            `Deep discharge warning: battery dips to ${sim.minLevel.toFixed(2)} kWh (${((sim.minLevel / sim.usableCap) * 100).toFixed(0)}%). Consider a 2nd LiFePO4 pack or more panels.`;
+        } else {
+          els.alertBanner.className = "alert-banner good";
+          els.alertBanner.textContent =
+            `Sustainable autonomy: stays above ${sim.minLevel.toFixed(2)} kWh across all ${state.days} days under the current Philippine weather profile.`;
+        }
+
+        drawChart(sim);
+        if (els.tableWrap.classList.contains("open")) {
+          renderTable(sim);
+        }
+      }
+
+      function renderTable(sim) {
+        const html = sim.rows.map((r) => {
+          const netStr = (r.net >= 0 ? "+" : "") + r.net.toFixed(2);
+          let statusClass = "status-ok";
+          let statusText = "Healthy";
+          if (r.waveLevel <= 0.01) {
+            statusClass = "status-empty";
+            statusText = "Depleted";
+          } else if (r.waveLevel < sim.usableCap * 0.25) {
+            statusClass = "status-low";
+            statusText = "Low";
+          }
+
+          return `
+            <tr>
+              <td>Day ${r.day}</td>
+              <td><span class="weather-pill ${r.weatherClass}">${r.weatherLabel}</span></td>
+              <td>${r.solarIn.toFixed(2)}</td>
+              <td>${r.dailyDrain.toFixed(2)}</td>
+              <td>${netStr}</td>
+              <td>${r.waveLevel.toFixed(2)}</td>
+              <td class="${statusClass}">${statusText}</td>
+            </tr>
+          `;
+        }).join("");
+        els.tableBody.innerHTML = html;
+      }
+
+      // ====================================================================
+      // Crisp HiDPI HTML5 Canvas Chart
+      // ====================================================================
+      function drawChart(sim) {
+        const canvas = els.canvas;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(300, rect.width);
+        const height = Math.max(240, rect.height);
+
+        if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const pad = { top: 22, right: 20, bottom: 42, left: 54 };
+        const plotW = Math.max(10, width - pad.left - pad.right);
+        const plotH = Math.max(10, height - pad.top - pad.bottom);
+
+        const maxY = Math.max(1, sim.usableCap * 1.05);
+        const n = sim.rows.length;
+
+        const xFor = (i) => pad.left + (n <= 1 ? 0 : (i / (n - 1)) * plotW);
+        const yFor = (val) => pad.top + plotH - (Math.max(0, val) / maxY) * plotH;
+
+        // Horizontal gridlines & Y labels
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const ticks = 5;
+        for (let t = 0; t <= ticks; t++) {
+          const val = (maxY / ticks) * t;
+          const y = yFor(val);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.fillText(`${val.toFixed(1)}`, pad.left - 8, y);
+        }
+
+        // 25% low-battery reserve dashed line
+        const reserveY = yFor(sim.usableCap * 0.25);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, reserveY);
+        ctx.lineTo(pad.left + plotW, reserveY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Zero-Sun Blackout Floor curve
+        ctx.beginPath();
+        sim.rows.forEach((r, i) => {
+          const x = xFor(i);
+          const y = yFor(r.zeroSunLevel);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // PH Weather area fill
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, "rgba(245, 158, 11, 0.34)");
+        grad.addColorStop(1, "rgba(245, 158, 11, 0.02)");
+
+        ctx.beginPath();
+        sim.rows.forEach((r, i) => {
+          const x = xFor(i);
+          const y = yFor(r.waveLevel);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xFor(n - 1), pad.top + plotH);
+        ctx.lineTo(xFor(0), pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // PH Weather stroke
+        ctx.beginPath();
+        sim.rows.forEach((r, i) => {
+          const x = xFor(i);
+          const y = yFor(r.waveLevel);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Weather-coded day markers & X labels
+        chartPoints = [];
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const labelStep = n > 20 ? 3 : n > 12 ? 2 : 1;
+
+        sim.rows.forEach((r, i) => {
+          const x = xFor(i);
+          const y = yFor(r.waveLevel);
+          chartPoints.push({ x, y, row: r });
+
+          let dotColor = "#fcd34d";
+          if (r.weatherLabel === "Cloudy") dotColor = "#7dd3fc";
+          if (r.weatherLabel === "Rain") dotColor = "#c4b5fd";
+
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#0b101b";
+          ctx.stroke();
+
+          if (i % labelStep === 0 || i === n - 1) {
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(`D${r.day}`, x, pad.top + plotH + 10);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      // ====================================================================
+      // Hover Tooltip
+      // ====================================================================
+      function handlePointerMove(e) {
+        if (!lastSim || chartPoints.length === 0) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        let closest = null;
+        let bestDist = 28;
+        for (const pt of chartPoints) {
+          const d = Math.hypot(pt.x - mx, pt.y - my);
+          if (d < bestDist) {
+            bestDist = d;
+            closest = pt;
+          }
+        }
+
+        if (!closest) {
+          els.tooltip.style.display = "none";
+          return;
+        }
+
+        const r = closest.row;
+        const netSign = r.net >= 0 ? "+" : "";
+        els.tooltip.innerHTML = `
+          <div class="tooltip-title">
+            <span>Day ${r.day}</span>
+            <span class="weather-pill ${r.weatherClass}">${r.weatherLabel}</span>
+          </div>
+          <div class="tooltip-row"><span>Solar In</span><span>${r.solarIn.toFixed(2)} kWh</span></div>
+          <div class="tooltip-row"><span>Total Drain</span><span>${r.dailyDrain.toFixed(2)} kWh</span></div>
+          <div class="tooltip-row"><span>Net Change</span><span>${netSign}${r.net.toFixed(2)} kWh</span></div>
+          <div class="tooltip-row"><span>Wave Charge</span><span>${r.waveLevel.toFixed(2)} kWh</span></div>
+          <div class="tooltip-row"><span>Zero-Sun Floor</span><span>${r.zeroSunLevel.toFixed(2)} kWh</span></div>
+        `;
+        els.tooltip.style.display = "block";
+
+        const tipRect = els.tooltip.getBoundingClientRect();
+        const left = Math.min(window.innerWidth - tipRect.width - 12, e.clientX + 14);
+        const top = Math.min(window.innerHeight - tipRect.height - 12, e.clientY + 14);
+        els.tooltip.style.left = `${Math.max(8, left)}px`;
+        els.tooltip.style.top = `${Math.max(8, top)}px`;
+      }
+
+      // ====================================================================
+      // Event Listeners
+      // ====================================================================
+      function bindSlider(slider, key, parseFn) {
+        slider.addEventListener("input", () => {
+          state[key] = parseFn(slider.value);
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          renderAll();
+        });
+      }
+
+      bindSlider(els.batterySlider, "battery", Number);
+      bindSlider(els.solarSlider, "solar", Number);
+      bindSlider(els.sunMixSlider, "sunMix", Number);
+      bindSlider(els.loadSlider, "load", Number);
+      bindSlider(els.inverterSlider, "inverter", Number);
+      bindSlider(els.daysSlider, "days", Number);
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+
+          els.batterySlider.value = state.battery;
+          els.solarSlider.value = state.solar;
+          els.sunMixSlider.value = state.sunMix;
+          els.loadSlider.value = state.load;
+          els.inverterSlider.value = state.inverter;
+          els.daysSlider.value = state.days;
+
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderAll();
+        });
+      });
+
+      els.modeBtn.addEventListener("click", () => {
+        state.randomized = !state.randomized;
+        els.modeBtn.textContent = state.randomized ? "Weather: Randomized" : "Weather: Deterministic";
+        els.rerollBtn.disabled = !state.randomized;
+        renderAll();
+      });
+
+      els.rerollBtn.addEventListener("click", () => {
+        state.seed = (state.seed * 1664525 + 1013904223 + Math.floor(Math.random() * 100000)) >>> 0;
+        renderAll();
+      });
+
+      els.toggleTableBtn.addEventListener("click", () => {
+        const isOpen = els.tableWrap.classList.toggle("open");
+        els.toggleTableBtn.textContent = isOpen ? "Hide Day-by-Day Table" : "Show Day-by-Day Table";
+        if (isOpen && lastSim) renderTable(lastSim);
+      });
+
+      els.canvas.addEventListener("mousemove", handlePointerMove);
+      els.canvas.addEventListener("mouseleave", () => {
+        els.tooltip.style.display = "none";
+      });
+
+      window.addEventListener("resize", () => {
+        if (lastSim) drawChart(lastSim);
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
