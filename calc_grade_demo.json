@@ -1,7 +1,8 @@
 {
     "calcugrade_enabled": true,
     "is_demo": true,
-    "demo_message": "Public example percentage grades using the official 5-point cut-off mapping.",
+    "grade_input_scale": "5-point",
+    "demo_message": "Public example grades use the official 5-point scale. GWA uses each grade's mapped transmuted percentage.",
     "semester_records": [
         {
             "Semester_no": "Demo Semester 1",
@@ -9,22 +10,22 @@
             "subjects": [
                 {
                     "subject_name": "Programming Fundamentals",
-                    "subject_grade": 97.8,
+                    "subject_grade": 1,
                     "units": 4
                 },
                 {
                     "subject_name": "Data Analysis",
-                    "subject_grade": 88.5,
+                    "subject_grade": 1.4,
                     "units": 3
                 },
                 {
                     "subject_name": "Communication Skills",
-                    "subject_grade": 74,
+                    "subject_grade": 2,
                     "units": 3
                 },
                 {
                     "subject_name": "Ethics",
-                    "subject_grade": 49.9,
+                    "subject_grade": 5,
                     "units": 2
                 }
             ]
@@ -35,22 +36,22 @@
             "subjects": [
                 {
                     "subject_name": "Web Development",
-                    "subject_grade": 92.87,
+                    "subject_grade": 1.2,
                     "units": 4
                 },
                 {
                     "subject_name": "Networking Basics",
-                    "subject_grade": 76.2,
+                    "subject_grade": 1.9,
                     "units": 3
                 },
                 {
                     "subject_name": "Database Systems",
-                    "subject_grade": 59.52,
+                    "subject_grade": 2.6,
                     "units": 3
                 },
                 {
                     "subject_name": "Applied Mathematics",
-                    "subject_grade": 57.15,
+                    "subject_grade": 2.7,
                     "units": 3
                 }
             ]
