@@ -1,25 +1,58 @@
 {
     "calcugrade_enabled": true,
     "is_demo": true,
-    "demo_message": "Public demo grade records for open-source demonstration.",
+    "demo_message": "Public example percentage grades using the official 5-point cut-off mapping.",
     "semester_records": [
         {
             "Semester_no": "Demo Semester 1",
             "show_semester": true,
-            "calculated_average": 0,
             "subjects": [
-                { "subject_name": "Demo Subject A", "subject_grade": 94 },
-                { "subject_name": "Demo Subject B", "subject_grade": 92 }
+                {
+                    "subject_name": "Programming Fundamentals",
+                    "subject_grade": 97.8,
+                    "units": 4
+                },
+                {
+                    "subject_name": "Data Analysis",
+                    "subject_grade": 88.5,
+                    "units": 3
+                },
+                {
+                    "subject_name": "Communication Skills",
+                    "subject_grade": 74,
+                    "units": 3
+                },
+                {
+                    "subject_name": "Ethics",
+                    "subject_grade": 49.9,
+                    "units": 2
+                }
             ]
         },
         {
             "Semester_no": "Demo Semester 2",
             "show_semester": true,
-            "calculated_average": 0,
             "subjects": [
-                { "subject_name": "Demo Subject D", "subject_grade": 90 },
-                { "subject_name": "Demo Subject E", "subject_grade": 87 },
-                { "subject_name": "Demo Subject F", "subject_grade": 91 }
+                {
+                    "subject_name": "Web Development",
+                    "subject_grade": 92.87,
+                    "units": 4
+                },
+                {
+                    "subject_name": "Networking Basics",
+                    "subject_grade": 76.2,
+                    "units": 3
+                },
+                {
+                    "subject_name": "Database Systems",
+                    "subject_grade": 59.52,
+                    "units": 3
+                },
+                {
+                    "subject_name": "Applied Mathematics",
+                    "subject_grade": 57.15,
+                    "units": 3
+                }
             ]
         }
     ]
