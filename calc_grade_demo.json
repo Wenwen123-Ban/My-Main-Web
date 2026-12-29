@@ -25,12 +25,12 @@
                 },
                 {
                     "subject_name": "Sub",
-                    "subject_grade": 1.5,
+                    "subject_grade": 1,
                     "units": 3
                 },
                 {
                     "subject_name": "Aero",
-                    "subject_grade": 1.5,
+                    "subject_grade": 1,
                     "units": 3
                 },
                 {
@@ -41,6 +41,11 @@
                 {
                     "subject_name": "Er",
                     "subject_grade": 1.4,
+                    "units": 3
+                },
+                {
+                    "subject_name": "Ethics",
+                    "subject_grade": 1.6,
                     "units": 3
                 }
             ]
