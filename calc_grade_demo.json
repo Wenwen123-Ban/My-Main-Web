@@ -10,22 +10,22 @@
             "subjects": [
                 {
                     "subject_name": "Programming Fundamentals",
-                    "subject_grade": 1,
-                    "units": 4
-                },
-                {
-                    "subject_name": "Data Analysis",
                     "subject_grade": 1.4,
                     "units": 3
                 },
                 {
+                    "subject_name": "Data Analysis",
+                    "subject_grade": 1.5,
+                    "units": 3
+                },
+                {
                     "subject_name": "Communication Skills",
-                    "subject_grade": 2,
+                    "subject_grade": 1.5,
                     "units": 3
                 },
                 {
                     "subject_name": "Ethics",
-                    "subject_grade": 5,
+                    "subject_grade": 1.6,
                     "units": 2
                 }
             ]
